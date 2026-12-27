@@ -1,38 +1,43 @@
 <footer class="footer">
-  <div class="container footer-grid">
+  <div class="container footer-grid footer-grid--3">
 
-    <!-- COLUMN 1: Company -->
+    <!-- COLUMN 1: Firm identity & contact -->
     <div class="footer-brand">
       <p class="footer-company-name">E Tax Advisors Private Limited</p>
       <p class="footer-cin">CIN: U74120PY2015PTC003005</p>
-      <p class="footer-tagline">Integrated Tax, Legal &amp; Compliance Solutions</p>
-      <h3 class="footer-office-heading">Office Access</h3>
+      <p class="footer-address">No. 234, I Floor, Lawspet Main Road, Pakkamudayanpet, Lawspet, Puducherry &#8211; 605008</p>
+      <div class="footer-contact-stack">
+        <span>Phone: <a href="tel:+919500601119">+91-9500601119</a></span>
+        <span>Founder: <a href="tel:+919894626300">+91-9894626300</a></span>
+      </div>
+      <p class="footer-email" style="margin-top:8px;"><a href="mailto:support@etaxadv.com">support@etaxadv.com</a></p>
+    </div>
+
+    <!-- COLUMN 2: Regulatory Links -->
+    <div>
+      <h3>Regulatory Links</h3>
+      <ul class="footer-links">
+        <li><a href="https://www.incometax.gov.in/" target="_blank" rel="noopener noreferrer">Income Tax Department</a></li>
+        <li><a href="https://www.gst.gov.in/" target="_blank" rel="noopener noreferrer">GST Portal</a></li>
+        <li><a href="https://www.mca.gov.in/" target="_blank" rel="noopener noreferrer">Ministry of Corporate Affairs (MCA)</a></li>
+        <li><a href="https://nclt.gov.in/" target="_blank" rel="noopener noreferrer">National Company Law Tribunal (NCLT)</a></li>
+        <li><a href="https://nclat.nic.in/" target="_blank" rel="noopener noreferrer">National Company Law Appellate Tribunal (NCLAT)</a></li>
+        <li><a href="https://www.sebi.gov.in/" target="_blank" rel="noopener noreferrer">Securities and Exchange Board of India (SEBI)</a></li>
+        <li><a href="https://www.rbi.org.in/" target="_blank" rel="noopener noreferrer">Reserve Bank of India (RBI)</a></li>
+        <li><a href="https://ibbi.gov.in/" target="_blank" rel="noopener noreferrer">Insolvency and Bankruptcy Board of India (IBBI)</a></li>
+      </ul>
+    </div>
+
+    <!-- COLUMN 3: Office Access + Social -->
+    <div>
+      <h3>Office Access</h3>
       <ul class="footer-links footer-office-links">
-        <li><a href="<?= htmlspecialchars(site_href('/admin/enquiries.php')) ?>">Appointment Management</a></li>
         <li><a href="<?= htmlspecialchars(site_href('/admin/login.php')) ?>">BO Login</a></li>
         <li><a href="<?= htmlspecialchars(site_href('/admin/login.php')) ?>">Admin Login</a></li>
+        <li><a href="<?= htmlspecialchars(site_href('/admin/enquiries.php')) ?>">Appointment Management</a></li>
       </ul>
-    </div>
-
-    <!-- COLUMN 2: Useful Links -->
-    <div>
-      <h3>Useful Links</h3>
-      <ul class="footer-links">
-        <li><a href="https://www.incometax.gov.in/" target="_blank" rel="noopener noreferrer">Income Tax Dept.</a></li>
-        <li><a href="https://www.gst.gov.in/" target="_blank" rel="noopener noreferrer">GST Portal</a></li>
-        <li><a href="https://nclt.gov.in/" target="_blank" rel="noopener noreferrer">National Company Law Tribunal</a></li>
-        <li><a href="https://nclat.nic.in/" target="_blank" rel="noopener noreferrer">National Company Law Appellate Tribunal</a></li>
-        <li><a href="https://www.mca.gov.in/" target="_blank" rel="noopener noreferrer">Ministry of Corporate Affairs</a></li>
-        <li><a href="https://www.sebi.gov.in/" target="_blank" rel="noopener noreferrer">Securities and Exchange Board of India</a></li>
-        <li><a href="https://www.rbi.org.in/" target="_blank" rel="noopener noreferrer">Reserve Bank of India</a></li>
-        <li><a href="https://ibbi.gov.in/" target="_blank" rel="noopener noreferrer">Insolvency and Bankruptcy Board of India</a></li>
-      </ul>
-    </div>
-
-    <!-- COLUMN 3: Connect with Us -->
-    <div>
-      <h3>Connect with Us</h3>
-      <ul class="footer-links">
+      <h3 class="footer-office-heading">Connect with Us</h3>
+      <ul class="footer-links footer-social-links">
         <!-- TODO: Replace # with actual social media URLs -->
         <li><a href="#" target="_blank" rel="noopener noreferrer">Facebook</a></li>
         <li><a href="#" target="_blank" rel="noopener noreferrer">Instagram</a></li>
@@ -42,19 +47,6 @@
         <li><a href="#" target="_blank" rel="noopener noreferrer">YouTube</a></li>
         <li><a href="#" target="_blank" rel="noopener noreferrer">Google Group</a></li>
       </ul>
-    </div>
-
-    <!-- COLUMN 4: Contact Us -->
-    <div>
-      <h3>Contact Us</h3>
-      <p class="footer-address">No. 234, I Floor, Lawspet Main Road, Pakkamudayanpet, Lawspet, Puducherry &#8211; 605008</p>
-      <div class="footer-contact-stack">
-        <span>Phone: <a href="tel:+919500601119">+91-9500601119</a></span>
-        <span>Founder: <a href="tel:+919894626300">+91-9894626300</a></span>
-      </div>
-      <p class="footer-email" style="margin-top:6px;"><a href="mailto:support@etaxadv.com">support@etaxadv.com</a></p>
-      <p style="font-size:11px;color:var(--gray-400);margin-top:4px;">We feel happy to talk</p>
-      <a class="footer-message-btn" href="<?= htmlspecialchars(site_href('/contact.php')) ?>">Write Your Message</a>
     </div>
 
   </div>
