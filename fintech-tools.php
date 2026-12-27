@@ -2,8 +2,8 @@
 $page_title = "Fintech & Compliance Tools - E Tax Advisors Private Limited";
 $page_description = "Technology-enabled tools by E Tax Advisors that automate routine accounting, GST, TDS and tax workflows for businesses, practitioners and compliance teams across India.";
 $page_path = '/fintech-tools.php';
-$extra_css = site_href('/assets/css/fintech-tools.css');
-$extra_head = '<script defer src="' . htmlspecialchars(site_href('/assets/js/fintech-tools.js')) . '"></script>';
+$extra_css = '/assets/css/fintech-tools.css';
+$extra_head = '<script defer src="/assets/js/fintech-tools.js"></script>';
 
 function fts_wa_link(string $tool): string {
   $message = 'Hello E Tax Advisors, I would like to request a trial / demo of ' . $tool . '.';
