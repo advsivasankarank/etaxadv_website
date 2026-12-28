@@ -172,45 +172,6 @@ function render_consultation_process_section(): void {
 <?php
 }
 
-function render_service_guarantee_section(): void {
-?>
-<section class="section section-alt">
-  <div class="container">
-    <div class="section-header centered">
-      <p class="section-label">Our Commitments to You</p>
-      <h2 class="section-title">Every engagement at E Tax Advisors is backed by these service commitments.</h2>
-    </div>
-    <div class="grid-3" style="gap:20px;">
-      <div class="card" style="padding:28px;">
-        <h3 style="font-family:var(--font-display);font-size:18px;font-weight:700;margin:0 0 12px;color:var(--navy);">Qualified Professional Review</h3>
-        <p style="color:var(--gray-600);font-size:14px;line-height:1.6;margin:0;">Every return, filing, notice response or legal document we submit is reviewed and approved by a qualified professional before it leaves our office. No junior-only handling.</p>
-      </div>
-      <div class="card" style="padding:28px;">
-        <h3 style="font-family:var(--font-display);font-size:18px;font-weight:700;margin:0 0 12px;color:var(--navy);">Deadline Compliance</h3>
-        <p style="color:var(--gray-600);font-size:14px;line-height:1.6;margin:0;">We maintain a compliance calendar for every client and provide proactive deadline alerts. If we miss a filing deadline due to our error, we bear the late fee.</p>
-      </div>
-      <div class="card" style="padding:28px;">
-        <h3 style="font-family:var(--font-display);font-size:18px;font-weight:700;margin:0 0 12px;color:var(--navy);">Urgent Notice Response</h3>
-        <p style="color:var(--gray-600);font-size:14px;line-height:1.6;margin:0;">For existing clients, we acknowledge notice-related communications within 2 hours during business hours and provide a preliminary response strategy within 24 hours.</p>
-      </div>
-      <div class="card" style="padding:28px;">
-        <h3 style="font-family:var(--font-display);font-size:18px;font-weight:700;margin:0 0 12px;color:var(--navy);">Transparent Communication</h3>
-        <p style="color:var(--gray-600);font-size:14px;line-height:1.6;margin:0;">You will always know the status of your matter. Every engagement includes periodic status updates and a written closure summary with forward-action checklist.</p>
-      </div>
-      <div class="card" style="padding:28px;">
-        <h3 style="font-family:var(--font-display);font-size:18px;font-weight:700;margin:0 0 12px;color:var(--navy);">Confidentiality</h3>
-        <p style="color:var(--gray-600);font-size:14px;line-height:1.6;margin:0;">All client information, documents and matter details are treated as confidential. We do not disclose client identity, matter details or engagement specifics without explicit written permission.</p>
-      </div>
-      <div class="card" style="padding:28px;">
-        <h3 style="font-family:var(--font-display);font-size:18px;font-weight:700;margin:0 0 12px;color:var(--navy);">No Hidden Fees</h3>
-        <p style="color:var(--gray-600);font-size:14px;line-height:1.6;margin:0;">Our engagement proposals clearly state the scope, deliverables, timelines and fee structure. Any change in scope is communicated and agreed upon before additional work begins.</p>
-      </div>
-    </div>
-  </div>
-</section>
-<?php
-}
-
 function render_confidentiality_section(): void {
 ?>
 <section class="section">

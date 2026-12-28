@@ -254,6 +254,7 @@ require_once __DIR__ . '/includes/header.php';
 
         <form method="post" action="<?= htmlspecialchars(site_href('/e-hr.php')) ?>#consult">
           <?= csrf_field() ?>
+          <?= contact_render_form_guards() ?>
           <input type="hidden" name="action" value="product_consult">
           <input type="hidden" name="service" value="e-HR - HR & Labour Compliance Platform">
           <input type="hidden" name="source_page" value="/e-hr.php">

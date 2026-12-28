@@ -67,8 +67,8 @@ require_once __DIR__ . '/includes/header.php';
       </div>
     </div>
     <div class="container authority-ribbon">
-      <div class="authority-pill"><strong>3000+</strong><span>Clients Served</span></div>
-      <div class="authority-pill"><strong>15+</strong><span>Years Experience</span></div>
+      <div class="authority-pill"><strong>2015</strong><span>Company Incorporation</span></div>
+      <div class="authority-pill"><strong>Nearly 30 Years</strong><span>Founder Experience</span></div>
       <div class="authority-pill"><strong>All Forms</strong><span>24Q, 26Q, 27Q, 27EQ</span></div>
       <div class="authority-pill"><strong>PAN</strong><span>Based Validation</span></div>
       <div class="authority-pill"><strong>TRACES</strong><span>Integrated Support</span></div>
@@ -294,6 +294,7 @@ require_once __DIR__ . '/includes/header.php';
 <?php endif; ?>
           <form method="post" action="<?= htmlspecialchars(site_href('/tds-return-filing.php')) ?>#consult">
             <?= csrf_field() ?>
+          <?= contact_render_form_guards() ?>
             <input type="hidden" name="action" value="tds_consult">
             <input type="hidden" name="source_page" value="/tds-return-filing.php">
             <div class="form-grid">

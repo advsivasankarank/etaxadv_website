@@ -62,9 +62,8 @@ require_once __DIR__ . '/includes/header.php';
   <section class="trust-bar trust-bar-compact">
     <div class="container">
       <div class="trust-bar-grid">
-        <div class="trust-bar-item"><strong>1000+</strong><span>Clients Served</span></div>
-        <div class="trust-bar-item"><strong>11 Years</strong><span>of Trusted Service</span></div>
-        <div class="trust-bar-item"><strong>Nearly 30 Years</strong><span>Professional Experience</span></div>
+        <div class="trust-bar-item"><strong>2015</strong><span>Company Incorporation</span></div>
+        <div class="trust-bar-item"><strong>Nearly 30 Years</strong><span>Founder Experience</span></div>
         <div class="trust-bar-item"><strong>PAN India</strong><span>Service Coverage</span></div>
       </div>
     </div>
@@ -79,13 +78,13 @@ require_once __DIR__ . '/includes/header.php';
       <div class="founder-shell-about">
         <div class="founder-left">
           <div class="founder-photo-frame">
-            <img src="/assets/img/ks-sivasankaran.jpg" alt="K. Sivasankaran, Founder & Principal Advisor" />
+            <img src="<?= htmlspecialchars(site_profile_image('ks-sivasankaran.jpg', 'ks-monogram.jpg')) ?>" alt="K. Sivasankaran, Founder & Principal Advisor" />
           </div>
           <p class="founder-left-name">K. Sivasankaran</p>
           <p class="founder-left-title">Founder &amp; Principal Advisor</p>
           <div class="founder-badges">
             <span class="founder-badge">30 Years Experience</span>
-            <span class="founder-badge">1000+ Clients Served</span>
+            <span class="founder-badge">Founder &amp; Principal Advisor</span>
             <span class="founder-badge">Advocate</span>
             <span class="founder-badge">Income Tax Practitioner</span>
           </div>
@@ -157,7 +156,7 @@ require_once __DIR__ . '/includes/header.php';
       <div class="md-shell-about">
         <div class="md-left">
           <div class="md-photo-frame">
-            <img src="/assets/img/s-muthulakshmi.jpg" alt="S. Muthulakshmi, Managing Director" />
+            <img src="<?= htmlspecialchars(site_profile_image('s-muthulakshmi.jpg', 'sm-monogram.jpg')) ?>" alt="S. Muthulakshmi, Managing Director" />
           </div>
           <p class="md-left-name">S. Muthulakshmi</p>
           <p class="md-left-qual">M.Sc., B.Ed.</p>

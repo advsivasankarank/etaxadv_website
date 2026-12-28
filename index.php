@@ -1,6 +1,6 @@
 <?php
 $page_title = "E Tax Advisors Private Limited - Tax, Legal & Compliance Advisory";
-$page_description = "Integrated Tax, Legal, Compliance and Business Advisory services across India. Led by K. Sivasankaran with nearly three decades of experience. Serving 1000+ clients with PAN India support.";
+$page_description = "Integrated Tax, Legal, Compliance and Business Advisory services across India. Led by K. Sivasankaran with nearly three decades of professional experience.";
 $page_path = '/index.php';
 $google_review_url = 'https://g.page/r/CXjrmuq5lzjxEAI/review';
 
@@ -16,7 +16,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
       <div class="hero-home-shell">
         <div class="hero-home-copy">
-          <span class="hero-eyebrow">Trusted by 1000+ Clients Across India</span>
+          <span class="hero-eyebrow">E Tax Advisors Private Limited</span>
           <h1>Integrated Tax, Legal &amp; Compliance Advisory for Businesses, Professionals and Institutions</h1>
           <p>Integrated tax, legal, compliance and technology-enabled advisory for Businesses, Professionals, Trusts &amp; Institutions across India.</p>
           <div class="hero-actions">
@@ -27,12 +27,12 @@ require_once __DIR__ . '/includes/header.php';
       </div>
       <div class="hero-proof-strip" aria-label="Firm proof points">
         <div class="hero-proof-item">
-          <strong>1000+</strong>
-          <span>Clients</span>
+          <strong>2015</strong>
+          <span>Company Incorporation</span>
         </div>
         <div class="hero-proof-item">
           <strong>~30 Years</strong>
-          <span>Experience</span>
+          <span>Founder Experience</span>
         </div>
         <div class="hero-proof-item">
           <strong>PAN India</strong>
@@ -144,7 +144,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="founder-trust-left">
           <div class="founder-profile founder-profile--card">
             <div class="founder-profile-photo">
-              <img src="/assets/img/ks-sivasankaran.jpg" alt="K. Sivasankaran" />
+              <img src="<?= htmlspecialchars(site_profile_image('ks-sivasankaran.jpg', 'ks-monogram.jpg')) ?>" alt="K. Sivasankaran" />
             </div>
             <p class="founder-profile-name">FCTPr. K. Sivasankaran</p>
             <p class="founder-profile-qual">B.Com., LL.B., C.T.Pr.</p>
@@ -158,14 +158,14 @@ require_once __DIR__ . '/includes/header.php';
         <div class="founder-trust-right">
           <div class="founder-trust-about">
             <h3>About E Tax Advisors</h3>
-            <p>E Tax Advisors Private Limited delivers integrated tax, legal, and compliance advisory through a structured, technology-enabled model for businesses, professionals, trusts, and institutions across India.</p>
-            <p>Led by founder FCTPr. K. Sivasankaran, our team combines nearly three decades of professional experience with practical, business-oriented guidance so clients stay compliant and move forward with confidence.</p>
+            <p>E Tax Advisors Private Limited was incorporated in 2015 (CIN: U74120PY2015PTC003005) and delivers integrated tax, legal, and compliance advisory through a structured, technology-enabled model for businesses, professionals, trusts, and institutions across India.</p>
+            <p>Founder FCTPr. K. Sivasankaran brings nearly three decades of individual professional experience to the firm's practical, business-oriented guidance.</p>
           </div>
           <div class="google-review-badge">
             <div class="google-review-badge-top">
               <span class="google-review-badge-label">Google Reviews</span>
             </div>
-            <p class="google-review-badge-text">Rated <strong>&#9733;&#9733;&#9733;&#9733;&#9733;</strong> on Google by businesses, trusts, and institutions across India.</p>
+            <p class="google-review-badge-text">Read public Google feedback from businesses, trusts, and institutions, or share your experience after working with us.</p>
             <div class="google-review-actions">
               <a class="btn btn-outline btn-sm" href="<?= htmlspecialchars($google_review_url) ?>" target="_blank" rel="noopener noreferrer">Read Reviews</a>
               <a class="btn btn-primary btn-sm" href="<?= htmlspecialchars($google_review_url) ?>" target="_blank" rel="noopener noreferrer">Leave a Review</a>

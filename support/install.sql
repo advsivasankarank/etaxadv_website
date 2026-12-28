@@ -52,7 +52,4 @@ CREATE TABLE IF NOT EXISTS testimonials (
   updated_at DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Default Admin (CHANGE PASSWORD after first login)
-INSERT INTO admin_users (username, password_hash, created_at)
-VALUES ('admin', '$2b$12$zRLNMNlEzgBmigXrAQ2poOMdbkJqyd2kcWy831TWBuS36Eg8lJv9K', NOW())
-ON DUPLICATE KEY UPDATE username=username;
+-- Provision testimonial staff accounts individually outside the installer.

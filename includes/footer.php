@@ -36,17 +36,18 @@
         <li><a href="<?= htmlspecialchars(site_href('/admin/login.php')) ?>">Admin Login</a></li>
         <li><a href="<?= htmlspecialchars(site_href('/admin/enquiries.php')) ?>">Appointment Management</a></li>
       </ul>
+      <?php
+      // Only render social profiles that have been explicitly configured via ETA_SOCIAL_* environment settings.
+      $footerSocialLinks = function_exists('eta_social_links') ? eta_social_links() : [];
+      ?>
+      <?php if (!empty($footerSocialLinks)): ?>
       <h3 class="footer-office-heading">Connect with Us</h3>
       <ul class="footer-links footer-social-links">
-        <!-- TODO: Replace # with actual social media URLs -->
-        <li><a href="#" target="_blank" rel="noopener noreferrer">Facebook</a></li>
-        <li><a href="#" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-        <li><a href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-        <li><a href="#" target="_blank" rel="noopener noreferrer">Telegram</a></li>
-        <li><a href="#" target="_blank" rel="noopener noreferrer">Twitter / X</a></li>
-        <li><a href="#" target="_blank" rel="noopener noreferrer">YouTube</a></li>
-        <li><a href="#" target="_blank" rel="noopener noreferrer">Google Group</a></li>
+        <?php foreach ($footerSocialLinks as $socialLabel => $socialUrl): ?>
+          <li><a href="<?= htmlspecialchars($socialUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer"><?= htmlspecialchars($socialLabel, ENT_QUOTES, 'UTF-8') ?></a></li>
+        <?php endforeach; ?>
       </ul>
+      <?php endif; ?>
     </div>
 
   </div>

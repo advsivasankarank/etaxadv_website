@@ -3,7 +3,7 @@ require_once __DIR__ . '/_auth.php';
 
 enq_auth_session_start();
 
-if (!empty($_SESSION['enq_auth'])) {
+if (enq_auth_current_user()) {
   header('Location: enquiries.php');
   exit;
 }
@@ -11,19 +11,21 @@ if (!empty($_SESSION['enq_auth'])) {
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $email = trim((string) ($_POST['email'] ?? ''));
-  $pwd = (string) ($_POST['password'] ?? '');
-
-  if (enq_auth_login($email, $pwd)) {
-    header('Location: enquiries.php');
-    exit;
-  }
-
-  $candidate = enq_auth_find_user_by_email($email);
-  if ($candidate && (!empty($candidate['must_set_password']) || empty($candidate['password_hash']))) {
-    $error = 'Your account requires first-time password setup. Use the set password link.';
+  if (!verify_csrf($_POST['_csrf'] ?? null)) {
+    $error = 'Security validation failed. Please reload the page and try again.';
+  } elseif (!rate_limit_check('enq_login_ip', 25, false) || !rate_limit_check('enq_login', 8)) {
+    $error = 'Too many login attempts. Please try again later.';
+    enq_auth_audit('login_rate_limited', ['actor' => clean_input($_POST['email'] ?? '', 190)]);
   } else {
-    $error = 'Invalid email or password.';
+    $email = clean_input($_POST['email'] ?? '', 190);
+    $pwd = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+
+    if (enq_auth_login($email, $pwd)) {
+      header('Location: enquiries.php');
+      exit;
+    }
+
+    $error = 'Invalid email or password. Use the setup or reset link if needed.';
   }
 }
 
@@ -63,6 +65,7 @@ $page_title = 'Admin Login | E Tax Advisors';
       <div class="alert err"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
     <form method="post">
+      <?= csrf_field() ?>
       <div class="field">
         <label for="email">Email</label>
         <input class="input" id="email" name="email" type="email" required autofocus>

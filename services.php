@@ -23,8 +23,8 @@ require_once __DIR__ . '/includes/header.php';
   <section class="trust-bar">
     <div class="container">
       <div class="trust-bar-grid">
-        <div class="trust-bar-item"><strong>1000+</strong><span>Clients Served</span></div>
-        <div class="trust-bar-item"><strong>Nearly 30 Years</strong><span>Professional Experience</span></div>
+        <div class="trust-bar-item"><strong>2015</strong><span>Company Incorporation</span></div>
+        <div class="trust-bar-item"><strong>Nearly 30 Years</strong><span>Founder Experience</span></div>
         <div class="trust-bar-item"><strong>GST &amp; Income Tax</strong><span>Representation</span></div>
         <div class="trust-bar-item"><strong>PAN India</strong><span>Service Coverage</span></div>
       </div>

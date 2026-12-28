@@ -2,7 +2,7 @@
 Options -Indexes
 ServerSignature Off
 
-<FilesMatch "^(config\.php|install\.sql)$">
+<FilesMatch "(?i)^(config(?:\.example)?\.php|\.env(?:\..*)?)$">
   Require all denied
 </FilesMatch>
 
@@ -14,9 +14,19 @@ ServerSignature Off
 # Deny access to .git
 RedirectMatch 404 /\.git
 
-# HTTPS redirect
+# Deny direct access to runtime data, backups, logs and environment files
+<FilesMatch "(?i)\.(json|log|sql|bak|zip|env)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always unset X-Powered-By
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteRule ^(storage|support/data|backups?|scripts|migrations|docs)(/|$) - [R=404,L]
+  # HTTPS redirect
   RewriteCond %{HTTPS} off
   RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
 </IfModule>

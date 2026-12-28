@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/includes/consultation-form.php';
+
+$consult_result = consultation_handle_action('labour_consult', 'Labour Law & HR Compliance');
+contact_register_form();
 $page_title = "Labour Law & HR Compliance Services | ESI, PF, Contract Labour, Factory Act | E Tax Advisors";
 $page_description = "Professional labour law and HR compliance advisory for employers — ESI, PF, contract labour regulation, factory act, shop & establishment, wage compliance, labour inspection support and employment litigation representation.";
 $page_path = '/labour-law-hr-compliance.php';
@@ -153,8 +157,10 @@ require_once __DIR__ . '/includes/header.php';
         </p>
       </div>
       <div>
+        <?= consultation_render_result($consult_result) ?>
         <form method="post" action="<?= htmlspecialchars(site_href('/labour-law-hr-compliance.php')) ?>#consult">
           <?= csrf_field() ?>
+          <?= contact_render_form_guards() ?>
           <input type="hidden" name="action" value="labour_consult">
           <input type="hidden" name="source_page" value="/labour-law-hr-compliance.php">
           <div class="form-grid">

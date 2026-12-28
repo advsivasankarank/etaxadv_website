@@ -3,10 +3,9 @@ if (!isset($tb_page_path)) {
   $tb_page_path = $_SERVER['PHP_SELF'] ?? '/index.php';
 }
 $tb_badges = [
-  ['number' => '3000+', 'label' => 'Clients Served'],
-  ['number' => '15+', 'label' => 'Years Experience'],
-  ['number' => '50+', 'label' => 'Professionals'],
-  ['number' => '8', 'label' => 'Service Domains'],
+  ['number' => '~30 Years', 'label' => 'Founder Experience'],
+  ['number' => '2015', 'label' => 'Company Incorporation'],
+  ['number' => 'PAN India', 'label' => 'Support'],
   ['number' => 'Dedicated', 'label' => 'Compliance Team'],
   ['number' => 'Confidential', 'label' => '&amp; Secure Handling'],
 ];
@@ -26,7 +25,7 @@ if (function_exists('testimonial_get_featured')) {
   <div class="container">
     <div class="section-header">
       <p class="section-label">Trust &amp; Credentials</p>
-      <h2 class="section-title">Backed by numbers that reflect consistent professional delivery.</h2>
+      <h2 class="section-title">Company and founder credentials</h2>
     </div>
 
     <div class="authority-ribbon">

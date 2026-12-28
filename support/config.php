@@ -5,12 +5,8 @@
 
 require_once dirname(__DIR__) . '/includes/runtime_config.php';
 
-// DB Settings
-// Update these on the live server with your actual cPanel MySQL values.
-// Example live values shared by you:
-// DB_NAME => etaxadv_support
-// DB_USER => etaxadv_supportuser
-// DB_PASS => your live password
+// DB Settings are resolved from environment variables (see support/config.example.php).
+// Do not hardcode database credentials in this file.
 $etaSupportDbConfig = eta_support_db_config();
 defined('DB_HOST') || define('DB_HOST', $etaSupportDbConfig['host']);
 defined('DB_NAME') || define('DB_NAME', $etaSupportDbConfig['name']);
@@ -19,8 +15,6 @@ defined('DB_PASS') || define('DB_PASS', $etaSupportDbConfig['pass']);
 
 // Site
 define('OFFICE_EMAIL', 'support@etaxadv.com');
-define('BO_PASSWORD_HASH', '$2y$12$nxLMSpoMs3yBzDIDkAAveejhvN3mKF5cE3R1igD55R5cYfyZbEyO6');
-define('ADMIN_PASSWORD_HASH', '$2y$12$w83AatgIZ5U6bRv6k0B6Pegveghf9Rwl3QUOA.ikaHcgh95cRhR2O');
 define('FROM_EMAIL', 'support@etaxadv.com');
 define('SITE_NAME', 'E Tax Advisors Private Limited');
 define('SESSION_NAME', 'ETAX_SUPPORT');
@@ -60,7 +54,10 @@ function db(): PDO {
     }
     throw new RuntimeException('Support database is not configured for this environment.');
   }
-  $dsn = "mysql:host=".DB_HOST.";dbname=".DB_NAME.";charset=utf8mb4";
+  $port = filter_var(eta_config_value('ETA_SUPPORT_DB_PORT', '3306'), FILTER_VALIDATE_INT,
+    ['options' => ['min_range' => 1, 'max_range' => 65535]]);
+  if ($port === false) throw new RuntimeException('Invalid support database port.');
+  $dsn = "mysql:host=".DB_HOST.";port=".$port.";dbname=".DB_NAME.";charset=utf8mb4";
   $pdo = new PDO($dsn, DB_USER, DB_PASS, [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
@@ -77,10 +74,15 @@ function make_ticket_id(): string {
   return "ETA-".date('Ymd')."-".strtoupper(substr(bin2hex(random_bytes(3)),0,6));
 }
 
-function send_mail_safe(string $to, string $subject, string $body): void {
+function send_mail_safe(string $to, string $subject, string $body): bool {
+  if (!eta_is_production()) {
+    $capture = eta_config_value('ETA_MAIL_CAPTURE_FILE');
+    return $capture !== null
+      && @file_put_contents($capture, json_encode(compact('to', 'subject', 'body'), JSON_INVALID_UTF8_SUBSTITUTE) . "\n", FILE_APPEND | LOCK_EX) !== false;
+  }
   // Basic mail() for cPanel shared hosting
   $headers = "From: ".FROM_EMAIL."\r\n".
              "Reply-To: ".OFFICE_EMAIL."\r\n".
              "X-Mailer: PHP/" . phpversion();
-  @mail($to, $subject, $body, $headers);
+  return @mail($to, $subject, $body, $headers);
 }

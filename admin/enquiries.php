@@ -1,12 +1,17 @@
 <?php
 require_once __DIR__ . '/_auth.php';
+require_once __DIR__ . '/../includes/contact-handler.php';
 
 enq_auth_session_start();
 
-if (isset($_GET['logout'])) {
-  enq_auth_logout();
-  header('Location: login.php');
-  exit;
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['logout'])) {
+  if (verify_csrf($_POST['_csrf'] ?? null)) {
+    enq_auth_logout();
+    header('Location: login.php');
+    exit;
+  }
+  enquiries_flash('err', 'Security validation failed. Please reload the page.');
+  enquiries_redirect();
 }
 
 $currentUser = enq_auth_require_auth();
@@ -64,31 +69,9 @@ $closure_reasons = [
   'Deferred for Later',
 ];
 
-$enquiries_file = __DIR__ . '/../support/data/enquiries.json';
-
-function enquiries_load_all(string $path): array
-{
-  if (!file_exists($path)) {
-    return [];
-  }
-
-  $data = json_decode((string) file_get_contents($path), true);
-  return is_array($data) ? $data : [];
-}
-
-function enquiries_save_all(string $path, array $items): void
-{
-  $dir = dirname($path);
-  if (!is_dir($dir)) {
-    mkdir($dir, 0775, true);
-  }
-
-  file_put_contents($path, json_encode(array_values($items), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
-}
-
 function enquiries_clean_text($value, int $max = 250): string
 {
-  return mb_substr(strip_tags(trim((string) $value)), 0, $max, 'UTF-8');
+  return is_string($value) ? mb_substr(strip_tags(trim($value)), 0, $max, 'UTF-8') : '';
 }
 
 function enquiries_flash(string $type, string $message): void
@@ -140,7 +123,7 @@ function enquiries_summary_lines(array $e): array
   return $lines;
 }
 
-$enquiries = array_reverse(enquiries_load_all($enquiries_file));
+$enquiries = array_reverse(contact_load_enquiries());
 
 $kpi = array_fill_keys($valid_statuses, 0);
 foreach ($enquiries as $e) {
@@ -151,6 +134,10 @@ foreach ($enquiries as $e) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
+  if (!verify_csrf($_POST['_csrf'] ?? null)) {
+    enquiries_flash('err', 'Security validation failed. Please reload the page.');
+    enquiries_redirect();
+  }
   $id = (int) ($_POST['id'] ?? 0);
   $new_status = (string) ($_POST['status'] ?? '');
 
@@ -159,135 +146,154 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
     enquiries_redirect();
   }
 
-  $all = enquiries_load_all($enquiries_file);
-  $found = false;
+  try {
+    [$enquiryRef, $previousStatus] = private_json_update(
+      ENQUIRIES_FILE,
+      static function (array $all) use ($id, $new_status, $currentUser): array {
+        $found = false;
 
-  foreach ($all as &$e) {
-    if ((int) ($e['id'] ?? 0) !== $id) {
-      continue;
-    }
+        foreach ($all as &$e) {
+          if ((int) ($e['id'] ?? 0) !== $id) {
+            continue;
+          }
 
-    $found = true;
-    $error = null;
+          $found = true;
+          $error = null;
 
-    $contact_outcome = enquiries_clean_text($_POST['contact_outcome'] ?? '', 100);
-    $contact_notes = enquiries_clean_text($_POST['contact_notes'] ?? '', 500);
-    $followup_date = enquiries_clean_text($_POST['followup_date'] ?? '', 20);
-    $followup_time = enquiries_clean_text($_POST['followup_time'] ?? '', 20);
+          $contact_outcome = enquiries_clean_text($_POST['contact_outcome'] ?? '', 100);
+          $contact_notes = enquiries_clean_text($_POST['contact_notes'] ?? '', 500);
+          $followup_date = enquiries_clean_text($_POST['followup_date'] ?? '', 20);
+          $followup_time = enquiries_clean_text($_POST['followup_time'] ?? '', 20);
 
-    $appointment_mode_actual = enquiries_clean_text($_POST['appointment_mode_actual'] ?? '', 20);
-    $appointment_date = enquiries_clean_text($_POST['appointment_date'] ?? '', 20);
-    $appointment_time = enquiries_clean_text($_POST['appointment_time'] ?? '', 20);
-    $confirmation_mode = enquiries_clean_text($_POST['confirmation_mode'] ?? '', 20);
-    $appointment_location = enquiries_clean_text($_POST['appointment_location'] ?? '', 150);
-    $contact_person = enquiries_clean_text($_POST['contact_person'] ?? '', 100);
-    $appointment_notes = enquiries_clean_text($_POST['appointment_notes'] ?? '', 500);
-    $meeting_platform = enquiries_clean_text($_POST['meeting_platform'] ?? '', 50);
-    $meeting_link = enquiries_clean_text($_POST['meeting_link'] ?? '', 300);
-    $meeting_notes = enquiries_clean_text($_POST['meeting_notes'] ?? '', 500);
+          $appointment_mode_actual = enquiries_clean_text($_POST['appointment_mode_actual'] ?? '', 20);
+          $appointment_date = enquiries_clean_text($_POST['appointment_date'] ?? '', 20);
+          $appointment_time = enquiries_clean_text($_POST['appointment_time'] ?? '', 20);
+          $confirmation_mode = enquiries_clean_text($_POST['confirmation_mode'] ?? '', 20);
+          $appointment_location = enquiries_clean_text($_POST['appointment_location'] ?? '', 150);
+          $contact_person = enquiries_clean_text($_POST['contact_person'] ?? '', 100);
+          $appointment_notes = enquiries_clean_text($_POST['appointment_notes'] ?? '', 500);
+          $meeting_platform = enquiries_clean_text($_POST['meeting_platform'] ?? '', 50);
+          $meeting_link = enquiries_clean_text($_POST['meeting_link'] ?? '', 300);
+          $meeting_notes = enquiries_clean_text($_POST['meeting_notes'] ?? '', 500);
 
-    $consultation_outcome = enquiries_clean_text($_POST['consultation_outcome'] ?? '', 100);
-    $consultation_summary = enquiries_clean_text($_POST['consultation_summary'] ?? '', 1000);
-    $next_step_owner = enquiries_clean_text($_POST['next_step_owner'] ?? '', 100);
+          $consultation_outcome = enquiries_clean_text($_POST['consultation_outcome'] ?? '', 100);
+          $consultation_summary = enquiries_clean_text($_POST['consultation_summary'] ?? '', 1000);
+          $next_step_owner = enquiries_clean_text($_POST['next_step_owner'] ?? '', 100);
 
-    $service_order_no = enquiries_clean_text($_POST['service_order_no'] ?? '', 50);
-    $service_finalized = enquiries_clean_text($_POST['service_finalized'] ?? '', 150);
-    $estimated_fees = enquiries_clean_text($_POST['estimated_fees'] ?? '', 50);
-    $assigned_to = enquiries_clean_text($_POST['assigned_to'] ?? '', 100);
-    $expected_start_date = enquiries_clean_text($_POST['expected_start_date'] ?? '', 20);
+          $service_order_no = enquiries_clean_text($_POST['service_order_no'] ?? '', 50);
+          $service_finalized = enquiries_clean_text($_POST['service_finalized'] ?? '', 150);
+          $estimated_fees = enquiries_clean_text($_POST['estimated_fees'] ?? '', 50);
+          $assigned_to = enquiries_clean_text($_POST['assigned_to'] ?? '', 100);
+          $expected_start_date = enquiries_clean_text($_POST['expected_start_date'] ?? '', 20);
 
-    $closure_reason = enquiries_clean_text($_POST['closure_reason'] ?? '', 100);
-    $closure_notes = enquiries_clean_text($_POST['closure_notes'] ?? '', 500);
+          $closure_reason = enquiries_clean_text($_POST['closure_reason'] ?? '', 100);
+          $closure_notes = enquiries_clean_text($_POST['closure_notes'] ?? '', 500);
 
-    if ($new_status === 'contacted') {
-      if ($contact_outcome === '') {
-        $error = 'Please select the contact outcome.';
+          if ($new_status === 'contacted') {
+            if ($contact_outcome === '') {
+              $error = 'Please select the contact outcome.';
+            }
+          } elseif ($new_status === 'appointment_fixed') {
+            if ($appointment_mode_actual === '' || $appointment_date === '' || $appointment_time === '') {
+              $error = 'Please enter appointment mode, date and time.';
+            } elseif ($appointment_mode_actual === 'Physical' && $appointment_location === '') {
+              $error = 'Please enter the physical meeting location.';
+            } elseif ($appointment_mode_actual === 'Online' && $meeting_platform === '') {
+              $error = 'Please select the online meeting platform.';
+            }
+          } elseif ($new_status === 'consultation_completed') {
+            if ($consultation_outcome === '' || $consultation_summary === '') {
+              $error = 'Please enter the consultation outcome and summary.';
+            }
+          } elseif ($new_status === 'converted') {
+            if ($service_order_no === '' || $service_finalized === '' || $estimated_fees === '' || $assigned_to === '' || $expected_start_date === '') {
+              $error = 'Please complete all conversion details before marking as converted.';
+            }
+          } elseif ($new_status === 'closed') {
+            if ($closure_reason === '') {
+              $error = 'Please select the closure reason.';
+            }
+          }
+
+          if ($error !== null) {
+            throw new DomainException($error);
+          }
+
+          $previousStatus = (string) ($e['status'] ?? '');
+          $enquiryRef = (string) ($e['enquiry_ref'] ?? ('ID-' . $id));
+          $e['status'] = $new_status;
+          $e['handled_by'] = (string) ($currentUser['name'] ?? $currentUser['email'] ?? 'Team');
+          $e['updated_by_email'] = (string) ($currentUser['email'] ?? '');
+          $e['updated_at'] = date('c');
+
+          if ($contact_outcome !== '') {
+            $e['contact_outcome'] = $contact_outcome;
+            $e['contacted_at'] = date('Y-m-d H:i');
+          }
+          if ($contact_notes !== '') {
+            $e['contact_notes'] = $contact_notes;
+          }
+          $e['followup_date'] = $followup_date !== '' ? $followup_date : ($e['followup_date'] ?? null);
+          $e['followup_time'] = $followup_time !== '' ? $followup_time : ($e['followup_time'] ?? null);
+
+          if ($new_status === 'appointment_fixed') {
+            $e['appointment_mode_actual'] = $appointment_mode_actual;
+            $e['appointment_date'] = $appointment_date;
+            $e['appointment_time'] = $appointment_time;
+            $e['confirmation_mode'] = $confirmation_mode !== '' ? $confirmation_mode : null;
+            $e['appointment_location'] = $appointment_mode_actual === 'Physical' ? $appointment_location : null;
+            $e['contact_person'] = $appointment_mode_actual === 'Physical' ? ($contact_person !== '' ? $contact_person : null) : null;
+            $e['appointment_notes'] = $appointment_notes !== '' ? $appointment_notes : null;
+            $e['meeting_platform'] = $appointment_mode_actual === 'Online' ? $meeting_platform : null;
+            $e['meeting_link'] = $appointment_mode_actual === 'Online' && $meeting_link !== '' ? $meeting_link : null;
+            $e['meeting_notes'] = $appointment_mode_actual === 'Online' && $meeting_notes !== '' ? $meeting_notes : null;
+          }
+
+          if ($new_status === 'consultation_completed') {
+            $e['consultation_outcome'] = $consultation_outcome;
+            $e['appointment_outcome'] = $consultation_outcome;
+            $e['consultation_summary'] = $consultation_summary;
+            $e['next_step_owner'] = $next_step_owner !== '' ? $next_step_owner : null;
+          }
+
+          if ($new_status === 'converted') {
+            $e['service_order_no'] = $service_order_no;
+            $e['service_finalized'] = $service_finalized;
+            $e['estimated_fees'] = $estimated_fees;
+            $e['assigned_to'] = $assigned_to;
+            $e['expected_start_date'] = $expected_start_date;
+          }
+
+          if ($new_status === 'closed') {
+            $e['closure_reason'] = $closure_reason;
+            $e['closure_notes'] = $closure_notes !== '' ? $closure_notes : null;
+          }
+
+          break;
+        }
+        unset($e);
+
+        if (!$found) {
+          throw new DomainException('Enquiry not found.');
+        }
+
+        return [$all, [$enquiryRef, $previousStatus]];
       }
-    } elseif ($new_status === 'appointment_fixed') {
-      if ($appointment_mode_actual === '' || $appointment_date === '' || $appointment_time === '') {
-        $error = 'Please enter appointment mode, date and time.';
-      } elseif ($appointment_mode_actual === 'Physical' && $appointment_location === '') {
-        $error = 'Please enter the physical meeting location.';
-      } elseif ($appointment_mode_actual === 'Online' && $meeting_platform === '') {
-        $error = 'Please select the online meeting platform.';
-      }
-    } elseif ($new_status === 'consultation_completed') {
-      if ($consultation_outcome === '' || $consultation_summary === '') {
-        $error = 'Please enter the consultation outcome and summary.';
-      }
-    } elseif ($new_status === 'converted') {
-      if ($service_order_no === '' || $service_finalized === '' || $estimated_fees === '' || $assigned_to === '' || $expected_start_date === '') {
-        $error = 'Please complete all conversion details before marking as converted.';
-      }
-    } elseif ($new_status === 'closed') {
-      if ($closure_reason === '') {
-        $error = 'Please select the closure reason.';
-      }
-    }
-
-    if ($error !== null) {
-      enquiries_flash('err', $error);
-      enquiries_redirect();
-    }
-
-    $e['status'] = $new_status;
-    $e['handled_by'] = (string) ($currentUser['name'] ?? $currentUser['email'] ?? 'Team');
-    $e['updated_by_email'] = (string) ($currentUser['email'] ?? '');
-    $e['updated_at'] = date('c');
-
-    if ($contact_outcome !== '') {
-      $e['contact_outcome'] = $contact_outcome;
-      $e['contacted_at'] = date('Y-m-d H:i');
-    }
-    if ($contact_notes !== '') {
-      $e['contact_notes'] = $contact_notes;
-    }
-    $e['followup_date'] = $followup_date !== '' ? $followup_date : ($e['followup_date'] ?? null);
-    $e['followup_time'] = $followup_time !== '' ? $followup_time : ($e['followup_time'] ?? null);
-
-    if ($new_status === 'appointment_fixed') {
-      $e['appointment_mode_actual'] = $appointment_mode_actual;
-      $e['appointment_date'] = $appointment_date;
-      $e['appointment_time'] = $appointment_time;
-      $e['confirmation_mode'] = $confirmation_mode !== '' ? $confirmation_mode : null;
-      $e['appointment_location'] = $appointment_mode_actual === 'Physical' ? $appointment_location : null;
-      $e['contact_person'] = $appointment_mode_actual === 'Physical' ? ($contact_person !== '' ? $contact_person : null) : null;
-      $e['appointment_notes'] = $appointment_notes !== '' ? $appointment_notes : null;
-      $e['meeting_platform'] = $appointment_mode_actual === 'Online' ? $meeting_platform : null;
-      $e['meeting_link'] = $appointment_mode_actual === 'Online' && $meeting_link !== '' ? $meeting_link : null;
-      $e['meeting_notes'] = $appointment_mode_actual === 'Online' && $meeting_notes !== '' ? $meeting_notes : null;
-    }
-
-    if ($new_status === 'consultation_completed') {
-      $e['consultation_outcome'] = $consultation_outcome;
-      $e['appointment_outcome'] = $consultation_outcome;
-      $e['consultation_summary'] = $consultation_summary;
-      $e['next_step_owner'] = $next_step_owner !== '' ? $next_step_owner : null;
-    }
-
-    if ($new_status === 'converted') {
-      $e['service_order_no'] = $service_order_no;
-      $e['service_finalized'] = $service_finalized;
-      $e['estimated_fees'] = $estimated_fees;
-      $e['assigned_to'] = $assigned_to;
-      $e['expected_start_date'] = $expected_start_date;
-    }
-
-    if ($new_status === 'closed') {
-      $e['closure_reason'] = $closure_reason;
-      $e['closure_notes'] = $closure_notes !== '' ? $closure_notes : null;
-    }
-
-    break;
-  }
-  unset($e);
-
-  if (!$found) {
-    enquiries_flash('err', 'Enquiry not found.');
+    );
+  } catch (DomainException $error) {
+    enquiries_flash('err', $error->getMessage());
+    enquiries_redirect();
+  } catch (Throwable) {
+    error_log('Enquiry workflow write failed.');
+    enquiries_flash('err', 'The workflow could not be saved. Please try again.');
     enquiries_redirect();
   }
-
-  enquiries_save_all($enquiries_file, $all);
+  enq_auth_audit('workflow_status_updated', [
+    'actor' => (string) ($currentUser['email'] ?? ''),
+    'enquiry_ref' => $enquiryRef,
+    'from_status' => $previousStatus,
+    'to_status' => $new_status,
+  ]);
   enquiries_flash('ok', 'Workflow updated successfully.');
   enquiries_redirect();
 }
@@ -308,10 +314,10 @@ if (isset($_GET['export'])) {
     'Appointment Notes', 'Meeting Platform', 'Meeting Link', 'Meeting Notes',
     'Consultation Outcome', 'Consultation Summary', 'Next Step Owner',
     'Service Order No', 'Service Finalized', 'Estimated Fees', 'Assigned To',
-    'Expected Start Date', 'Closure Reason', 'Closure Notes'
+    'Expected Start Date', 'Closure Reason', 'Closure Notes', 'Enquiry Ref', 'Consent At'
   ]);
   foreach ($enquiries as $e) {
-    fputcsv($out, [
+    $row = [
       $e['id'] ?? '', $e['enquiry_date'] ?? '', $e['name'] ?? '', $e['mobile'] ?? '',
       $e['email'] ?? '', $e['organisation'] ?? '', $e['service'] ?? '', $e['consultation_mode'] ?? '',
       $e['preferred_date'] ?? '', $e['preferred_time'] ?? '', $e['message'] ?? '',
@@ -324,8 +330,13 @@ if (isset($_GET['export'])) {
       $e['meeting_link'] ?? '', $e['meeting_notes'] ?? '', $e['consultation_outcome'] ?? '',
       $e['consultation_summary'] ?? '', $e['next_step_owner'] ?? '', $e['service_order_no'] ?? '',
       $e['service_finalized'] ?? '', $e['estimated_fees'] ?? '', $e['assigned_to'] ?? '',
-      $e['expected_start_date'] ?? '', $e['closure_reason'] ?? '', $e['closure_notes'] ?? ''
-    ]);
+      $e['expected_start_date'] ?? '', $e['closure_reason'] ?? '', $e['closure_notes'] ?? '',
+      $e['enquiry_ref'] ?? '', $e['consent_at'] ?? ''
+    ];
+    fputcsv($out, array_map(static function ($value) {
+      return is_string($value) && preg_match('/^(?:[\t\r\n]|[\x00-\x20]*[=+\-@])/u', $value)
+        ? "'" . $value : $value;
+    }, $row));
   }
   fclose($out);
   exit;
@@ -350,7 +361,11 @@ require_once __DIR__ . '/../includes/header.php';
         <a class="btn btn-outline" href="password_management.php" style="border-color:var(--gold);color:var(--gold);">Password Management</a>
         <?php endif; ?>
         <a class="btn btn-outline" href="?export=1">Export CSV</a>
-        <a class="btn btn-outline" href="?logout=1">Logout</a>
+        <a class="btn btn-outline" href="support-tickets.php">Support Tickets</a>
+        <form method="post" style="display:inline;">
+          <?= csrf_field() ?>
+          <button class="btn btn-outline" type="submit" name="logout" value="1">Logout</button>
+        </form>
       </div>
     </div>
 
@@ -403,7 +418,7 @@ require_once __DIR__ . '/../includes/header.php';
               $summary_lines = enquiries_summary_lines($e);
             ?>
             <tr style="border-bottom:1px solid var(--gray-100);">
-              <td style="padding:10px 12px;vertical-align:top;color:var(--gray-400);"><?= $e['id'] ?? '-' ?></td>
+              <td style="padding:10px 12px;vertical-align:top;color:var(--gray-400);"><?= $e['id'] ?? '-' ?><?= !empty($e['enquiry_ref']) ? '<br><span style="font-size:10px;white-space:nowrap;">' . htmlspecialchars((string) $e['enquiry_ref']) . '</span>' : '' ?></td>
               <td style="padding:10px 12px;vertical-align:top;white-space:nowrap;"><?= date('d-m-Y', strtotime($e['enquiry_date'] ?? 'now')) ?><br><span style="font-size:11px;color:var(--gray-400);"><?= date('h:i A', strtotime($e['enquiry_date'] ?? 'now')) ?></span></td>
               <td style="padding:10px 12px;vertical-align:top;font-weight:600;"><?= htmlspecialchars((string) ($e['name'] ?? '')) ?><?= !empty($e['organisation']) ? '<br><span style="font-size:11px;color:var(--gray-400);">' . htmlspecialchars((string) $e['organisation']) . '</span>' : '' ?></td>
               <td style="padding:10px 12px;vertical-align:top;">
@@ -417,6 +432,7 @@ require_once __DIR__ . '/../includes/header.php';
               </td>
               <td style="padding:10px 12px;vertical-align:top;">
                 <form method="post" class="workflow-form" style="display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--gray-100);border-radius:12px;padding:12px;">
+                  <?= csrf_field() ?>
                   <input type="hidden" name="id" value="<?= (int) ($e['id'] ?? 0) ?>">
                   <select name="status" class="status-select input" style="font-size:12px;min-width:140px;">
                     <?php foreach ($valid_statuses as $s): ?>

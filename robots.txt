@@ -2,8 +2,13 @@ User-agent: *
 Allow: /
 Allow: /assets/
 Allow: /tools/
+Disallow: /admin/
 Disallow: /support/admin/
 Disallow: /support/agent/
+Disallow: /support/data/
+Disallow: /support/submit.php
+Disallow: /support/status.php
+Disallow: /fintech/etds-qc/
 Disallow: /testimonial/admin/
 Disallow: /back_office/
 Disallow: /backup/

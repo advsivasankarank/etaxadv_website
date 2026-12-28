@@ -70,7 +70,7 @@ require_once __DIR__ . '/../includes/header.php';
             <li>Every engagement follows a documented intake and scoping process</li>
             <li>All filings are reviewed through a maker-checker system before submission</li>
             <li>Client communications are logged and tracked to response commitments</li>
-            <li>Urgent matters (notices, deadlines) are flagged and routed within 2 hours</li>
+            <li>Urgent matters (notices, deadlines) are prioritised for review</li>
             <li>Each engagement closes with a summary note and forward-action checklist</li>
           </ul>
         </div>

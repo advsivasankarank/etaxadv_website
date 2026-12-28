@@ -21,12 +21,7 @@ function eta_is_local_environment(): bool {
     return true;
   }
 
-  $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
-  return $host === ''
-    || $host === 'localhost'
-    || str_starts_with($host, '127.')
-    || str_starts_with($host, '192.168.')
-    || str_ends_with($host, '.local');
+  return PHP_SAPI === 'cli' || PHP_SAPI === 'cli-server';
 }
 
 function eta_app_env(): string {
@@ -96,4 +91,61 @@ function eta_support_db_is_configured(): bool {
 
 function eta_support_db_error_message(): string {
   return 'Support database is not configured. Set ETA_SUPPORT_DB_NAME, ETA_SUPPORT_DB_USER, and ETA_SUPPORT_DB_PASS before enabling support database features in production.';
+}
+
+function eta_is_https(): bool {
+  if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+    return true;
+  }
+  return eta_is_trusted_proxy((string) ($_SERVER['REMOTE_ADDR'] ?? ''))
+    && strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+}
+
+/** Only trust forwarding headers when the host explicitly enables a trusted reverse proxy. */
+function eta_trust_proxy(): bool {
+  $flag = strtolower((string) eta_config_value(['ETA_TRUST_PROXY'], '0'));
+  return in_array($flag, ['1', 'true', 'yes', 'on'], true);
+}
+
+function eta_trusted_proxy_header(): string {
+  return (string) eta_config_value(['ETA_TRUSTED_PROXY_HEADER'], 'HTTP_X_FORWARDED_FOR');
+}
+
+function eta_trusted_proxy_ips(): array {
+  $raw = (string) eta_config_value(['ETA_TRUSTED_PROXY_IPS'], '');
+  if ($raw === '') return [];
+  return array_values(array_filter(array_map('trim', explode(',', $raw)), static fn($ip): bool => $ip !== ''));
+}
+
+function eta_is_trusted_proxy(string $ip): bool {
+  return eta_trust_proxy() && filter_var($ip, FILTER_VALIDATE_IP) !== false
+    && in_array($ip, eta_trusted_proxy_ips(), true);
+}
+
+function eta_social_links(): array {
+  $definitions = [
+    'Facebook' => ['ETA_SOCIAL_FACEBOOK'],
+    'Instagram' => ['ETA_SOCIAL_INSTAGRAM'],
+    'LinkedIn' => ['ETA_SOCIAL_LINKEDIN'],
+    'YouTube' => ['ETA_SOCIAL_YOUTUBE'],
+    'WhatsApp Business' => ['ETA_SOCIAL_WHATSAPP_BUSINESS'],
+    'Telegram' => ['ETA_SOCIAL_TELEGRAM'],
+    'Google Business Profile' => ['ETA_SOCIAL_GOOGLE_BUSINESS_PROFILE'],
+  ];
+
+  $links = [];
+  foreach ($definitions as $label => $keys) {
+    $value = eta_config_value($keys);
+    if (eta_is_placeholder_value($value, ['#', 'https://example.com', 'https://www.facebook.com/your-page'])) {
+      continue;
+    }
+    if (!is_string($value) || !preg_match('#^https://#i', $value)) {
+      continue;
+    }
+    if (filter_var($value, FILTER_VALIDATE_URL) === false) {
+      continue;
+    }
+    $links[$label] = $value;
+  }
+  return $links;
 }

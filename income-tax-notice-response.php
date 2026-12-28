@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/includes/consultation-form.php';
+
+$consult_result = consultation_handle_action('it_notice_consult');
+contact_register_form();
 $page_title = "Income Tax Notice Response & Representation | Expert Handling | E Tax Advisors";
 $page_description = "Professional representation for income tax notices — scrutiny assessment (143(3)), reassessment (148), defective return (139(9)), appeal and penalty proceedings. Led by K. Sivasankaran, Advocate. Call +91 98946 26300.";
 $page_path = '/income-tax-notice-response.php';
@@ -83,12 +87,12 @@ require_once __DIR__ . '/includes/header.php';
         <div class="card" style="text-align:center;padding:32px 20px;">
           <strong style="display:block;font-family:var(--font-display);font-size:32px;font-weight:700;color:var(--navy);margin-bottom:12px;">01</strong>
           <h3 style="font-family:var(--font-display);font-size:16px;font-weight:700;margin:0 0 8px;">Notice Received</h3>
-          <p style="color:var(--gray-600);font-size:13px;line-height:1.6;margin:0;">Share the notice with us via email, upload or WhatsApp. We acknowledge within 2 hours during business hours.</p>
+          <p style="color:var(--gray-600);font-size:13px;line-height:1.6;margin:0;">Share the notice with us via email, upload or WhatsApp. We review incoming notices during business hours.</p>
         </div>
         <div class="card" style="text-align:center;padding:32px 20px;">
           <strong style="display:block;font-family:var(--font-display);font-size:32px;font-weight:700;color:var(--navy);margin-bottom:12px;">02</strong>
           <h3 style="font-family:var(--font-display);font-size:16px;font-weight:700;margin:0 0 8px;">Preliminary Assessment</h3>
-          <p style="color:var(--gray-600);font-size:13px;line-height:1.6;margin:0;">We analyse the notice, identify the issue, assess the risk and prepare a response strategy within 48 hours.</p>
+          <p style="color:var(--gray-600);font-size:13px;line-height:1.6;margin:0;">We analyse the notice, identify the issue, assess the risk and prepare a response strategy after review.</p>
         </div>
         <div class="card" style="text-align:center;padding:32px 20px;">
           <strong style="display:block;font-family:var(--font-display);font-size:32px;font-weight:700;color:var(--navy);margin-bottom:12px;">03</strong>
@@ -131,7 +135,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container consult-shell">
       <div class="consult-info">
         <h3>Submit your income tax notice for free preliminary review.</h3>
-        <p>Share your notice details with our team. We will review the notice, assess the timeline and provide a response plan within 48 hours. No commitment required.</p>
+        <p>Share your notice details with our team. We will review the notice, assess the timeline and provide a response plan after review. No commitment required.</p>
         <ul>
           <li>Defective return notice (139(9))</li>
           <li>Scrutiny assessment notice (143(2))</li>
@@ -145,8 +149,10 @@ require_once __DIR__ . '/includes/header.php';
         </p>
       </div>
       <div>
+        <?= consultation_render_result($consult_result) ?>
         <form method="post" action="<?= htmlspecialchars(site_href('/income-tax-notice-response.php')) ?>#consult">
           <?= csrf_field() ?>
+          <?= contact_render_form_guards() ?>
           <input type="hidden" name="action" value="it_notice_consult">
           <input type="hidden" name="source_page" value="/income-tax-notice-response.php">
           <div class="form-grid">

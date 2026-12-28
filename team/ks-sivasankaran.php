@@ -220,7 +220,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
       </div>
       <div class="hero-image">
-        <img class="profile-hero-img" src="<?= htmlspecialchars(site_href('/assets/img/ks-sivasankaran.jpg')) ?>" alt="K. Sivasankaran — Founder & Principal Advisor, E Tax Advisors Private Limited" width="500" height="500" />
+        <img class="profile-hero-img" src="<?= htmlspecialchars(site_profile_image('ks-sivasankaran.jpg', 'ks-monogram.jpg')) ?>" alt="K. Sivasankaran - Founder & Principal Advisor, E Tax Advisors Private Limited" width="500" height="500" />
       </div>
     </div>
   </section>
@@ -228,7 +228,7 @@ require_once __DIR__ . '/../includes/header.php';
   <section class="credibility-strip">
     <div class="container">
       <div class="credibility-grid">
-        <div class="credibility-item"><strong>1000+</strong><span>Clients Served</span></div>
+        <div class="credibility-item"><strong>2015</strong><span>Company Incorporation</span></div>
         <div class="credibility-item"><strong>Nearly 30</strong><span>Years of Experience</span></div>
         <div class="credibility-item"><strong>5+</strong><span>Advisory Professionals</span></div>
         <div class="credibility-item"><strong>8</strong><span>Core Practice Areas</span></div>

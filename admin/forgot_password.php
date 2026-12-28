@@ -3,7 +3,7 @@ require_once __DIR__ . '/_auth.php';
 
 enq_auth_session_start();
 
-if (!empty($_SESSION['enq_auth'])) {
+if (enq_auth_current_user()) {
     header('Location: enquiries.php');
     exit;
 }
@@ -12,12 +12,18 @@ $message = '';
 $messageType = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim((string) ($_POST['email'] ?? ''));
-    if ($email !== '') {
-        enq_auth_send_reset_link($email);
+    $email = clean_input($_POST['email'] ?? '', 190);
+    if (!verify_csrf($_POST['_csrf'] ?? null) || !rate_limit_check('enq_forgot_ip', 15, false)
+        || !rate_limit_check('enq_forgot', 5)) {
+        $message = 'Security validation failed or too many requests. Please reload the page and try again later.';
+        $messageType = 'err';
+    } else {
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            enq_auth_send_reset_link($email);
+        }
+        $message = 'If the email exists in the system, a password setup or reset link has been sent.';
+        $messageType = 'ok';
     }
-    $message = 'If the email exists in the system, a password setup or reset link has been sent.';
-    $messageType = 'ok';
 }
 ?>
 <!doctype html>
@@ -41,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <div class="alert <?= $messageType === 'ok' ? 'ok' : 'err' ?>" style="margin-bottom:20px;"><?= htmlspecialchars($message) ?></div>
     <?php endif; ?>
     <form method="post">
+      <?= csrf_field() ?>
       <div class="field" style="text-align:left;margin-bottom:20px;">
         <label for="email">Email</label>
         <input class="input" id="email" name="email" type="email" required autofocus>

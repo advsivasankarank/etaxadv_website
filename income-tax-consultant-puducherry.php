@@ -133,8 +133,8 @@ require_once __DIR__ . '/includes/header.php';
           </div>
           <div class="hero-grid">
             <div class="hero-metric">
-              <strong>3000+</strong>
-              <span>returns filed across individual, business and trust categories</span>
+              <strong>Income Tax</strong>
+              <span>Individual, business and trust returns</span>
             </div>
             <div class="hero-metric">
               <strong>24-48 hrs</strong>
@@ -155,16 +155,16 @@ require_once __DIR__ . '/includes/header.php';
 
     <div class="container authority-ribbon">
       <div class="authority-pill">
-        <strong>3000+</strong>
-        <span>Clients Served</span>
+        <strong>2015</strong>
+        <span>Company Incorporation</span>
       </div>
       <div class="authority-pill">
-        <strong>15+</strong>
-        <span>Years Experience</span>
+        <strong>Nearly 30 Years</strong>
+        <span>Founder Experience</span>
       </div>
       <div class="authority-pill">
-        <strong>50+</strong>
-        <span>Professionals</span>
+        <strong>Team</strong>
+        <span>Advisory and compliance</span>
       </div>
       <div class="authority-pill">
         <strong>Dedicated</strong>
@@ -268,7 +268,7 @@ require_once __DIR__ . '/includes/header.php';
         <article class="who-card">
           <div class="feature-icon">TR</div>
           <h3>Timely Response Commitment</h3>
-          <p>24 to 48 hour response windows for notices and escalation-sensitive matters. No delays in critical compliance situations.</p>
+          <p>We prioritise notices and escalation-sensitive matters according to their filing and response deadlines.</p>
         </article>
         <article class="who-card">
           <div class="feature-icon">CO</div>

@@ -22,7 +22,7 @@ require_once __DIR__ . '/includes/header.php';
       <div class="founder-message-shell">
         <div class="founder-profile">
           <div class="founder-profile-photo">
-            <img src="/assets/img/ks-sivasankaran.jpg" alt="K. Sivasankaran" />
+            <img src="<?= htmlspecialchars(site_profile_image('ks-sivasankaran.jpg', 'ks-monogram.jpg')) ?>" alt="K. Sivasankaran" />
           </div>
           <p class="founder-profile-name">K. Sivasankaran</p>
           <p class="founder-profile-qual">B.Com., LL.B., C.T.Pr.</p>
@@ -74,7 +74,6 @@ require_once __DIR__ . '/includes/header.php';
           <p>Review our public Google feedback before submitting your consultation request, or leave your own review after working with us.</p>
         </div>
         <div class="contact-review-actions">
-          <div class="google-review-stars" aria-label="Five star review platform">★★★★★</div>
           <a class="btn btn-outline btn-lg" href="<?= htmlspecialchars($google_review_url) ?>" target="_blank" rel="noopener noreferrer">Open Google Reviews</a>
           <div class="contact-review-qr">
             <img src="<?= htmlspecialchars(site_href('/assets/img/google-review-qr.png')) ?>" alt="QR code for Google review page" />
@@ -96,6 +95,7 @@ require_once __DIR__ . '/includes/header.php';
 
           <form method="post" action="<?= htmlspecialchars(site_href('/contact.php')) ?>#consult">
             <?= csrf_field() ?>
+          <?= contact_render_form_guards() ?>
             <input type="hidden" name="action" value="contact_consult">
             <input type="hidden" name="source_page" value="/contact.php">
             <div class="form-grid">
@@ -119,6 +119,7 @@ require_once __DIR__ . '/includes/header.php';
                 <label for="c_service">Service Required</label>
                 <select class="input" id="c_service" name="service" required>
                   <option value="">Select a service</option>
+                  <option value="Accounting &amp; Bookkeeping">Accounting &amp; Bookkeeping</option>
                   <option value="Income Tax Advisory">Income Tax Advisory</option>
                   <option value="GST Advisory & Representation">GST Advisory &amp; Representation</option>
                   <option value="TDS & Payroll Compliance">TDS &amp; Payroll Compliance</option>
@@ -240,7 +241,7 @@ require_once __DIR__ . '/includes/header.php';
       </div>
       <div class="office-shell">
         <div class="office-map">
-          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3917.345!2d79.808926!3d11.945321!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTHCsDU2JzQzLjIiTiA3OcKwNDgnMzIuMSJF!5e0!3m2!1sen!2sin!4v1" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe title="E Tax Advisors office location on Google Maps" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3917.345!2d79.808926!3d11.945321!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTHCsDU2JzQzLjIiTiA3OcKwNDgnMzIuMSJF!5e0!3m2!1sen!2sin!4v1" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
         <div class="office-info">
           <h3>E Tax Advisors Private Limited</h3>

@@ -46,6 +46,11 @@ if (!function_exists('site_href')) {
   }
 }
 
+function site_profile_image(string $portrait, string $monogram): string {
+  $image = is_file(dirname(__DIR__) . '/assets/img/' . $portrait) ? $portrait : $monogram;
+  return site_href('/assets/img/' . $image);
+}
+
 function page_url(string $path): string {
   if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
     return $path;
@@ -102,7 +107,7 @@ $organization_schema = [
 require_once __DIR__ . '/security.php';
 send_security_headers();
 
-$og_image = $og_image ?? '/assets/img/og-image.jpg';
+$og_image = $og_image ?? ($page_og_image ?? '/assets/img/og-image.jpg');
 $googleSiteVerification = eta_google_site_verification();
 $googleAnalyticsId = eta_google_analytics_id();
 ?>

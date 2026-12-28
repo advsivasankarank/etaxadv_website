@@ -1,18 +1,54 @@
 <?php
 require_once __DIR__ . '/../support/config.php';
+require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/private-json.php';
 
 const ENQ_AUTH_SESSION = 'ENQUIRIES_ADMIN';
 const ENQ_AUTH_USERS_FILE = __DIR__ . '/../storage/support-auth/users.json';
 const ENQ_AUTH_RESET_TTL = 1800;
+const ENQ_AUTH_IDLE_TIMEOUT = 7200;
+const ENQ_AUTH_ABSOLUTE_TIMEOUT = 43200;
+const ENQ_AUTH_AUDIT_FILE = __DIR__ . '/../storage/support-auth/audit.json';
 
 function enq_auth_session_start(): void
 {
-    if (session_status() === PHP_SESSION_ACTIVE) {
-        return;
+    if (session_status() === PHP_SESSION_NONE) {
+        security_session_start(ENQ_AUTH_SESSION);
+        header('Cache-Control: no-store');
     }
 
-    session_name(ENQ_AUTH_SESSION);
-    session_start();
+    if (!empty($_SESSION['enq_auth'])) {
+        $now = time();
+        $last = (int) ($_SESSION['enq_time'] ?? 0);
+        $started = (int) ($_SESSION['enq_started_at'] ?? $last);
+        if (($last > 0 && ($now - $last) > ENQ_AUTH_IDLE_TIMEOUT)
+            || ($started > 0 && ($now - $started) > ENQ_AUTH_ABSOLUTE_TIMEOUT)) {
+            session_unset();
+            session_destroy();
+            security_session_start(ENQ_AUTH_SESSION);
+        }
+    }
+}
+
+function enq_auth_audit(string $event, array $context = []): void
+{
+    $dir = dirname(ENQ_AUTH_AUDIT_FILE);
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0750, true);
+    }
+    $entry = [
+        'at' => date('c'),
+        'event' => $event,
+        'ip' => security_request_ip(),
+        'actor' => (string) ($context['actor'] ?? $_SESSION['enq_email'] ?? 'anonymous'),
+    ];
+    foreach ($context as $key => $value) {
+        if ($key !== 'actor' && $key !== 'password') {
+            $entry[$key] = $value;
+        }
+    }
+    $line = json_encode($entry, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
+    @file_put_contents(ENQ_AUTH_AUDIT_FILE, $line, LOCK_EX | FILE_APPEND);
 }
 
 function enq_auth_storage_dir(): string
@@ -62,25 +98,25 @@ function enq_auth_bootstrap_users(): void
 
 function enq_auth_load_users(): array
 {
+    // Serialize account reads and writes across PHP workers, including token consumption.
+    static $lock = null;
+    if ($lock === null) {
+        $dir = enq_auth_storage_dir();
+        if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) {
+            throw new RuntimeException('Staff storage unavailable.');
+        }
+        $lock = fopen(ENQ_AUTH_USERS_FILE . '.request-lock', 'c');
+        if ($lock === false || !flock($lock, LOCK_EX)) {
+            throw new RuntimeException('Staff storage unavailable.');
+        }
+    }
     enq_auth_bootstrap_users();
-    $json = @file_get_contents(ENQ_AUTH_USERS_FILE);
-    $data = json_decode($json ?: '[]', true);
-
-    return is_array($data) ? $data : [];
+    return private_json_read(ENQ_AUTH_USERS_FILE);
 }
 
 function enq_auth_save_users(array $users): void
 {
-    $dir = enq_auth_storage_dir();
-    if (!is_dir($dir)) {
-        mkdir($dir, 0775, true);
-    }
-
-    file_put_contents(
-        ENQ_AUTH_USERS_FILE,
-        json_encode(array_values($users), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-        LOCK_EX
-    );
+    private_json_update(ENQ_AUTH_USERS_FILE, static fn(): array => [array_values($users), null]);
 }
 
 function enq_auth_normalize_email(string $email): string
@@ -103,7 +139,7 @@ function enq_auth_find_user_by_email(string $email): ?array
 
 function enq_auth_find_user_by_token(string $token): ?array
 {
-    if ($token === '') {
+    if (!preg_match('/^[a-f0-9]{64}$/D', $token)) {
         return null;
     }
 
@@ -184,13 +220,18 @@ function enq_auth_create_user(string $name, string $email, string $role = 'bo'):
     ];
 
     enq_auth_save_users($users);
-    enq_auth_send_reset_link($email);
+    if (!enq_auth_send_reset_link($email)) {
+        return 'User created, but the setup email could not be sent. Use the reset action to retry.';
+    }
 
     return null;
 }
 
 function enq_auth_password_error(string $password): ?string
 {
+    if (strlen($password) > 72 || str_contains($password, "\0")) {
+        return 'Password must be at most 72 bytes and contain no null characters.';
+    }
     if (strlen($password) < 10) {
         return 'Password must be at least 10 characters.';
     }
@@ -240,17 +281,24 @@ function enq_auth_login(string $email, string $password): bool
         $_SESSION['enq_role'] = $user['role'];
         $_SESSION['enq_email'] = $user['email'];
         $_SESSION['enq_name'] = $user['name'];
+        $_SESSION['enq_password_version'] = hash('sha256', $user['password_hash']);
         $_SESSION['enq_time'] = time();
+        $_SESSION['enq_started_at'] = time();
+        enq_auth_audit('login_success', ['actor' => $user['email'], 'user_id' => $user['id'], 'role' => $user['role']]);
 
         return true;
     }
 
+    enq_auth_audit('login_failure', ['actor' => $email]);
     return false;
 }
 
 function enq_auth_logout(): void
 {
     enq_auth_session_start();
+    if (!empty($_SESSION['enq_auth'])) {
+        enq_auth_audit('logout', ['actor' => (string) ($_SESSION['enq_email'] ?? 'unknown')]);
+    }
     session_unset();
     session_destroy();
 }
@@ -261,9 +309,12 @@ function enq_auth_current_user(): ?array
     if (empty($_SESSION['enq_auth']) || empty($_SESSION['enq_user_id'])) {
         return null;
     }
+    $_SESSION['enq_time'] = time();
 
     foreach (enq_auth_load_users() as $user) {
-        if (($user['id'] ?? '') === $_SESSION['enq_user_id']) {
+        if (($user['id'] ?? '') === $_SESSION['enq_user_id']
+            && ($user['status'] ?? '') === 'active' && empty($user['must_set_password'])
+            && ($_SESSION['enq_password_version'] ?? '') === hash('sha256', (string) ($user['password_hash'] ?? ''))) {
             return $user;
         }
     }
@@ -295,13 +346,11 @@ function enq_auth_require_admin(): array
 
 function enq_auth_reset_url(string $token): string
 {
-    $scheme = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'] ?? 'www.etaxadv.com';
-
-    return $scheme . '://' . $host . app_href('/admin/reset_password.php?token=' . urlencode($token));
+    $origin = eta_config_value('ETA_STAFF_ORIGIN', 'https://www.etaxadv.com');
+    return rtrim($origin, '/') . app_href('/admin/reset_password.php?token=' . urlencode($token));
 }
 
-function enq_auth_send_reset_link(string $email): void
+function enq_auth_send_reset_link(string $email): bool
 {
     $users = enq_auth_load_users();
     $needle = enq_auth_normalize_email($email);
@@ -311,7 +360,7 @@ function enq_auth_send_reset_link(string $email): void
             continue;
         }
         if (($user['status'] ?? 'inactive') !== 'active') {
-            return;
+            return false;
         }
 
         $token = bin2hex(random_bytes(32));
@@ -332,13 +381,18 @@ function enq_auth_send_reset_link(string $email): void
             . "If you did not request this email, please ignore it.\n\n"
             . "Regards,\nE Tax Advisors";
 
-        send_mail_safe((string) $user['email'], $subject, $body);
-        return;
+        $sent = send_mail_safe((string) $user['email'], $subject, $body);
+        enq_auth_audit($sent ? 'reset_link_sent' : 'reset_mail_failed', ['actor' => (string) $user['email'], 'user_id' => $user['id']]);
+        return $sent;
     }
+    return false;
 }
 
 function enq_auth_complete_password_setup(string $token, string $password): ?string
 {
+    if (!preg_match('/^[a-f0-9]{64}$/D', $token)) {
+        return 'This password setup link is invalid or has expired.';
+    }
     $error = enq_auth_password_error($password);
     if ($error !== null) {
         return $error;
@@ -349,7 +403,7 @@ function enq_auth_complete_password_setup(string $token, string $password): ?str
     foreach ($users as $index => $user) {
         $hash = (string) ($user['reset_token_hash'] ?? '');
         $expires = strtotime((string) ($user['reset_expires_at'] ?? ''));
-        if ($hash === '' || !$expires || $expires < $now) {
+        if (($user['status'] ?? '') !== 'active' || $hash === '' || !$expires || $expires < $now) {
             continue;
         }
         if (!password_verify($token, $hash)) {
@@ -362,6 +416,7 @@ function enq_auth_complete_password_setup(string $token, string $password): ?str
         $users[$index]['reset_expires_at'] = null;
         $users[$index]['updated_at'] = date('c');
         enq_auth_save_users($users);
+        enq_auth_audit('password_set', ['actor' => (string) $user['email'], 'user_id' => $user['id']]);
 
         return null;
     }
@@ -386,8 +441,12 @@ function enq_auth_change_password(string $userId, string $currentPassword, strin
 
         $users[$index]['password_hash'] = password_hash($newPassword, PASSWORD_DEFAULT);
         $users[$index]['must_set_password'] = false;
+        $users[$index]['reset_token_hash'] = null;
+        $users[$index]['reset_expires_at'] = null;
         $users[$index]['updated_at'] = date('c');
         enq_auth_save_users($users);
+        $_SESSION['enq_password_version'] = hash('sha256', $users[$index]['password_hash']);
+        enq_auth_audit('password_changed', ['actor' => (string) $user['email'], 'user_id' => $user['id']]);
         return null;
     }
 

@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/../config.php';
-session_name(SESSION_NAME);
-session_start();
+require_once __DIR__ . '/../../includes/security.php';
+security_session_start(SESSION_NAME);
 
 $page_title = "Testimonial Admin Login";
 $err = '';
@@ -10,23 +10,30 @@ $csrf = testimonial_csrf_token();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (!testimonial_verify_csrf($_POST['csrf_token'] ?? null)) {
     $err = "Security validation failed.";
+  } elseif (!rate_limit_check('testimonial_login_ip', 25, false) || !rate_limit_check('testimonial_login', 8)) {
+    $err = "Too many login attempts. Please try again later.";
   } else {
-  $u = trim($_POST['username'] ?? '');
-  $p = $_POST['password'] ?? '';
+    $u = clean_input($_POST['username'] ?? '', 60);
+    $p = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
-  $stmt = db()->prepare("SELECT * FROM admin_users WHERE username=? LIMIT 1");
-  $stmt->execute([$u]);
-  $user = $stmt->fetch();
+    try {
+      $stmt = db()->prepare("SELECT * FROM admin_users WHERE username=? LIMIT 1");
+      $stmt->execute([$u]);
+      $user = $stmt->fetch();
 
-  if ($user && password_verify($p, $user['password_hash'])) {
-    session_regenerate_id(true);
-    $_SESSION['admin_id'] = (int)$user['id'];
-    $_SESSION['admin_username'] = $user['username'];
-    header('Location: ' . app_href('/testimonial/admin/dashboard.php'));
-    exit;
-  }
+      if ($user && password_verify($p, $user['password_hash'])) {
+        session_regenerate_id(true);
+        $_SESSION['admin_id'] = (int)$user['id'];
+        $_SESSION['admin_username'] = $user['username'];
+        header('Location: ' . app_href('/testimonial/admin/dashboard.php'));
+        exit;
+      }
 
-  $err = "Invalid credentials.";
+      $err = "Invalid credentials.";
+    } catch (PDOException | RuntimeException) {
+      error_log('Testimonial authentication database unavailable.');
+      $err = 'Sign-in is temporarily unavailable.';
+    }
   }
 }
 

@@ -67,8 +67,8 @@ require_once __DIR__ . '/includes/header.php';
       </div>
     </div>
     <div class="container authority-ribbon">
-      <div class="authority-pill"><strong>3000+</strong><span>Clients Served</span></div>
-      <div class="authority-pill"><strong>15+</strong><span>Years Experience</span></div>
+      <div class="authority-pill"><strong>2015</strong><span>Company Incorporation</span></div>
+      <div class="authority-pill"><strong>Nearly 30 Years</strong><span>Founder Experience</span></div>
       <div class="authority-pill"><strong>CMA</strong><span>Data Experts</span></div>
       <div class="authority-pill"><strong>DPR</strong><span>Preparation</span></div>
       <div class="authority-pill"><strong>Bank</strong><span>Documentation</span></div>
@@ -247,6 +247,7 @@ require_once __DIR__ . '/includes/header.php';
 <?php endif; ?>
           <form method="post" action="<?= htmlspecialchars(site_href('/project-report-cma.php')) ?>#consult">
             <?= csrf_field() ?>
+          <?= contact_render_form_guards() ?>
             <input type="hidden" name="action" value="project_consult">
             <input type="hidden" name="source_page" value="/project-report-cma.php">
             <div class="form-grid">

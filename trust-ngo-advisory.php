@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/includes/consultation-form.php';
+
+$consult_result = consultation_handle_action('trust_consult', 'Trust & NGO Advisory');
+contact_register_form();
 $page_title = "Trust & NGO Compliance Advisory | Registration, FCRA, 80G, 12A | E Tax Advisors";
 $page_description = "Specialised compliance advisory for trusts, societies, NGOs and non-profit organisations — registration under Trust/Society Act, 80G, 12A, 12AB, FCRA, annual compliance, board governance and tax exemption support.";
 $page_path = '/trust-ngo-advisory.php';
@@ -135,8 +139,10 @@ require_once __DIR__ . '/includes/header.php';
         </p>
       </div>
       <div>
+        <?= consultation_render_result($consult_result) ?>
         <form method="post" action="<?= htmlspecialchars(site_href('/trust-ngo-advisory.php')) ?>#consult">
           <?= csrf_field() ?>
+          <?= contact_render_form_guards() ?>
           <input type="hidden" name="action" value="trust_consult">
           <input type="hidden" name="source_page" value="/trust-ngo-advisory.php">
           <div class="form-grid">

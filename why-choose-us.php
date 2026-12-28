@@ -1,21 +1,14 @@
 <?php
 require_once __DIR__ . '/includes/testimonials.php';
-require_once __DIR__ . '/includes/contact-handler.php';
 
 $page_title = "Why Choose E Tax Advisors – Integrated Advisory Model";
 $page_description = "Discover why businesses choose E Tax Advisors for integrated tax, compliance and bookkeeping advisory over traditional accounting models.";
 $page_path = '/why-choose-us.php';
 $page_og_image = '/assets/img/og-image.jpg';
 
-$consult_result = null;
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'wcu_consult') {
-  $consult_result = contact_process_submission();
-}
-
 $wcu_testimonial_summary = testimonial_get_summary();
 $wcu_testimonials = testimonial_get_featured(6);
 
-contact_register_form();
 require_once __DIR__ . '/includes/header.php';
 ?>
 
@@ -56,8 +49,8 @@ require_once __DIR__ . '/includes/header.php';
               <span>integrated service domains under one advisory umbrella</span>
             </div>
             <div class="hero-metric">
-              <strong>3000+</strong>
-              <span>businesses and entities served across India</span>
+              <strong>PAN India</strong>
+              <span>Supporting businesses and institutions</span>
             </div>
           </div>
         </div>
@@ -182,16 +175,16 @@ require_once __DIR__ . '/includes/header.php';
 
       <div class="stats-grid">
         <div class="stat-card">
-          <strong>3000+</strong>
-          <span>Clients served across India</span>
+          <strong>2015</strong>
+          <span>Company incorporation</span>
         </div>
         <div class="stat-card">
-          <strong>15+</strong>
-          <span>Years of professional advisory experience</span>
+          <strong>Nearly 30 Years</strong>
+          <span>Founder professional experience</span>
         </div>
         <div class="stat-card">
-          <strong>50+</strong>
-          <span>Professionals across teams</span>
+          <strong>Team</strong>
+          <span>Advisory and compliance</span>
         </div>
         <div class="stat-card">
           <strong>8</strong>
@@ -206,8 +199,8 @@ require_once __DIR__ . '/includes/header.php';
           <span>Client satisfaction rating</span>
         </div>
         <div class="stat-card">
-          <strong>1000+</strong>
-          <span>Matters handled annually</span>
+          <strong>Case Tracking</strong>
+          <span>Matter follow-up</span>
         </div>
         <div class="stat-card">
           <strong>Dedicated</strong>

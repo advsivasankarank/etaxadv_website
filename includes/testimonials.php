@@ -73,7 +73,7 @@ function testimonial_csrf_token(): string {
   return $_SESSION['testimonial_csrf'];
 }
 
-function testimonial_verify_csrf(?string $token): bool {
+function testimonial_verify_csrf(mixed $token): bool {
   if (session_status() !== PHP_SESSION_ACTIVE) {
     session_name(SESSION_NAME);
     session_start();

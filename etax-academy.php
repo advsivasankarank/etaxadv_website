@@ -254,6 +254,7 @@ require_once __DIR__ . '/includes/header.php';
 
         <form method="post" action="<?= htmlspecialchars(site_href('/etax-academy.php')) ?>#consult">
           <?= csrf_field() ?>
+          <?= contact_render_form_guards() ?>
           <input type="hidden" name="action" value="product_consult">
           <input type="hidden" name="service" value="E Tax Academy - Professional Training & Certification">
           <input type="hidden" name="source_page" value="/etax-academy.php">

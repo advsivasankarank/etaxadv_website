@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/includes/consultation-form.php';
+
+$consult_result = consultation_handle_action('mfg_consult', 'Manufacturing Compliance');
+contact_register_form();
 $page_title = "Manufacturing Compliance Services | Factory, Labour, GST, Pollution | E Tax Advisors";
 $page_description = "Integrated compliance advisory for manufacturing businesses — factory license, GST input credit, labour law, pollution board, ESI, PF, contract labour and compliance audit support. Led by experienced legal and tax professionals.";
 $page_path = '/manufacturing-compliance.php';
@@ -123,8 +127,10 @@ require_once __DIR__ . '/includes/header.php';
         </p>
       </div>
       <div>
+        <?= consultation_render_result($consult_result) ?>
         <form method="post" action="<?= htmlspecialchars(site_href('/manufacturing-compliance.php')) ?>#consult">
           <?= csrf_field() ?>
+          <?= contact_render_form_guards() ?>
           <input type="hidden" name="action" value="mfg_consult">
           <input type="hidden" name="source_page" value="/manufacturing-compliance.php">
           <div class="form-grid">

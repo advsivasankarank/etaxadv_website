@@ -49,8 +49,8 @@ require_once __DIR__ . '/includes/header.php';
           </div>
           <div class="hero-grid">
             <div class="hero-metric">
-              <strong>50+</strong>
-              <span>professionals across advisory and compliance teams</span>
+              <strong>Team</strong>
+              <span>Advisory and compliance</span>
             </div>
             <div class="hero-metric">
               <strong>8</strong>
@@ -257,6 +257,7 @@ require_once __DIR__ . '/includes/header.php';
 
           <form method="post" action="<?= htmlspecialchars(site_href('/team.php')) ?>#consult">
             <?= csrf_field() ?>
+          <?= contact_render_form_guards() ?>
             <input type="hidden" name="action" value="team_consult">
             <input type="hidden" name="source_page" value="/team.php">
             <div class="form-grid">

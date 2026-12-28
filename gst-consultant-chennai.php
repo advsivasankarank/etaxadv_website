@@ -38,7 +38,6 @@ $local_schema = [
     'longitude' => 80.2707,
   ],
   'areaServed' => ['Chennai', 'T. Nagar', 'Mount Road', 'OMR', 'Guindy', 'Ambattur', 'Porur', 'Tambaram', 'Adyar', 'Velachery', 'Tamil Nadu'],
-  'priceRange' => 'INR 500 - INR 50000',
   'openingHours' => 'Mo-Sa 09:30-18:30',
   'sameAs' => [
     'https://wa.me/919500601119',
@@ -147,12 +146,12 @@ require_once __DIR__ . '/includes/header.php';
           </div>
           <div class="hero-grid">
             <div class="hero-metric">
-              <strong>3000+</strong>
-              <span>businesses assisted with GST compliance across India</span>
+              <strong>GST</strong>
+              <span>GST compliance support</span>
             </div>
             <div class="hero-metric">
-              <strong>15+</strong>
-              <span>years of GST and indirect tax advisory experience</span>
+              <strong>Advisory Nearly 30 Years</strong>
+              <span>GST and indirect tax</span>
             </div>
             <div class="hero-metric">
               <strong>All districts</strong>
@@ -483,6 +482,7 @@ require_once __DIR__ . '/includes/header.php';
 
           <form method="post" action="<?= htmlspecialchars(site_href('/gst-consultant-chennai.php')) ?>#consult">
             <?= csrf_field() ?>
+          <?= contact_render_form_guards() ?>
             <input type="hidden" name="action" value="gst_consult">
             <input type="hidden" name="source_page" value="/gst-consultant-chennai.php">
             <div class="form-grid">

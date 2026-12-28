@@ -254,6 +254,7 @@ require_once __DIR__ . '/includes/header.php';
 
         <form method="post" action="<?= htmlspecialchars(site_href('/salpro.php')) ?>#consult">
           <?= csrf_field() ?>
+          <?= contact_render_form_guards() ?>
           <input type="hidden" name="action" value="product_consult">
           <input type="hidden" name="service" value="SalPro - Salary Tax Planning System">
           <input type="hidden" name="source_page" value="/salpro.php">

@@ -3,16 +3,22 @@ require_once __DIR__ . '/_auth.php';
 
 enq_auth_session_start();
 
-$token = trim((string) ($_GET['token'] ?? $_POST['token'] ?? ''));
-$user = enq_auth_find_user_by_token($token);
+header('Referrer-Policy: no-referrer');
+header('Cache-Control: no-store');
+$rawToken = $_SERVER['REQUEST_METHOD'] === 'POST' ? ($_POST['token'] ?? '') : ($_GET['token'] ?? '');
+$token = is_string($rawToken) ? $rawToken : '';
+$showForm = preg_match('/^[a-f0-9]{64}$/D', $token) === 1;
 $message = '';
 $messageType = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $password = (string) ($_POST['password'] ?? '');
-    $confirm = (string) ($_POST['confirm_password'] ?? '');
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+    $confirm = is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '';
 
-    if ($password !== $confirm) {
+    if (!verify_csrf($_POST['_csrf'] ?? null) || !rate_limit_check('enq_reset', 8, false)) {
+        $message = 'Security validation failed or too many attempts. Please reload the page and try again later.';
+        $messageType = 'err';
+    } elseif ($password !== $confirm) {
         $message = 'Passwords do not match.';
         $messageType = 'err';
     } else {
@@ -20,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($error === null) {
             $message = 'Password set successfully. You can now sign in.';
             $messageType = 'ok';
-            $user = null;
+            $showForm = false;
         } else {
             $message = $error;
             $messageType = 'err';
@@ -49,8 +55,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <div class="alert <?= $messageType === 'ok' ? 'ok' : 'err' ?>" style="margin-bottom:20px;"><?= htmlspecialchars($message) ?></div>
     <?php endif; ?>
 
-    <?php if ($user): ?>
-      <form method="post">
+    <?php if ($showForm): ?>
+      <form method="post" action="reset_password.php">
+        <?= csrf_field() ?>
         <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
         <div class="field" style="text-align:left;margin-bottom:16px;">
           <label for="password">New Password</label>

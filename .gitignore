@@ -46,6 +46,18 @@ wordpress/
 !support/
 support/*
 !support/config.example.php
+!support/submit.php
+!support/status.php
+!support/ticket-storage.php
+!support/data/
+support/data/*
+!support/data/.htaccess
+!support/data/.gitkeep
+!tools/
+tools/*
+!tools/tax-working-ay2026-27.php
+storage/support-auth/*
+!storage/support-auth/users.json
 !fintech/etds-qc/tools/
 !fintech/etds-qc/tools/provision_admin.php
 
@@ -55,4 +67,5 @@ dev_arch
 
 # Personal files
 assets/img/ks-sivasankaran.jpg
+assets/img/s-muthulakshmi.jpg
 assets/img/sivasankaran photo.jpeg

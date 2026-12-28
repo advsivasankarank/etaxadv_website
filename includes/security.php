@@ -22,7 +22,13 @@ function send_security_headers(): void {
     'font-src ' . implode(' ', array_unique($fontSrc)),
     'img-src ' . implode(' ', array_unique($imgSrc)),
     'connect-src ' . implode(' ', array_unique($connectSrc)),
+    "base-uri 'self'",
+    "object-src 'none'",
   ];
+  if (basename($_SERVER['SCRIPT_NAME'] ?? '') === 'contact.php') {
+    $csp[] = "frame-src 'self' https://www.google.com/maps/embed";
+  }
+  header_remove('X-Powered-By');
   header('X-Content-Type-Options: nosniff');
   header('X-Frame-Options: SAMEORIGIN');
   header('X-XSS-Protection: 1; mode=block');
@@ -35,11 +41,24 @@ function send_security_headers(): void {
   header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
 }
 
-function csrf_token(): string {
-  if (session_status() === PHP_SESSION_NONE) {
-    session_name('ETAX_SESSION');
-    session_start();
+function security_session_start(string $name = 'ETAX_SESSION'): void {
+  if (session_status() !== PHP_SESSION_NONE) {
+    return;
   }
+  session_name($name);
+  ini_set('session.use_strict_mode', '1');
+  session_set_cookie_params([
+    'lifetime' => 0,
+    'path' => '/',
+    'secure' => eta_is_https(),
+    'httponly' => true,
+    'samesite' => 'Lax',
+  ]);
+  session_start();
+}
+
+function csrf_token(): string {
+  security_session_start();
   if (empty($_SESSION['_csrf'])) {
     $_SESSION['_csrf'] = bin2hex(random_bytes(32));
   }
@@ -47,25 +66,28 @@ function csrf_token(): string {
 }
 
 function csrf_field(): string {
-  return '<input type="hidden" name="_csrf" value="' . csrf_token() . '">';
+  return '<input type="hidden" name="_csrf" value="' . htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') . '">';
 }
 
-function verify_csrf(?string $token): bool {
-  if (session_status() === PHP_SESSION_NONE) {
-    session_name('ETAX_SESSION');
-    session_start();
-  }
+function verify_csrf(mixed $token): bool {
+  security_session_start();
   return is_string($token) && !empty($_SESSION['_csrf']) && hash_equals($_SESSION['_csrf'], $token);
 }
 
-function clean_input(string $value, int $maxLength = 1000): string {
+function security_honeypot_filled(): bool {
+  return isset($_POST['website']) && $_POST['website'] !== '';
+}
+
+function clean_input(mixed $value, int $maxLength = 1000): string {
+  if (!is_string($value)) return '';
   $value = trim($value);
   $value = strip_tags($value);
   $value = preg_replace('/\s+/u', ' ', $value) ?? '';
   return mb_substr($value, 0, $maxLength);
 }
 
-function clean_multiline(string $value, int $maxLength = 5000): string {
+function clean_multiline(mixed $value, int $maxLength = 5000): string {
+  if (!is_string($value) || !mb_check_encoding($value, 'UTF-8')) return '';
   $value = trim($value);
   $value = strip_tags($value);
   $value = str_replace(["\r\n", "\r"], "\n", $value);
@@ -82,15 +104,12 @@ function validate_email(string $email): bool {
   return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
 }
 
-function rate_limit_check(string $action, int $maxPerHour = 5): bool {
-  $fileResult = file_rate_limit_check($action, $maxPerHour);
+function rate_limit_check(string $action, int $maxPerHour = 5, bool $perSubject = true): bool {
+  $fileResult = file_rate_limit_check($action, $maxPerHour, $perSubject);
   if ($fileResult !== null) {
     return $fileResult;
   }
-  if (session_status() === PHP_SESSION_NONE) {
-    session_name('ETAX_SESSION');
-    session_start();
-  }
+  security_session_start();
   $key = '_rl_' . $action;
   $now = time();
   $window = 3600;
@@ -127,17 +146,21 @@ function security_rate_limit_subject(): string {
 }
 
 function security_request_ip(): string {
-  foreach (['HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'HTTP_CLIENT_IP', 'REMOTE_ADDR'] as $header) {
-    $raw = $_SERVER[$header] ?? '';
-    if (!is_string($raw) || trim($raw) === '') {
-      continue;
-    }
-    $candidate = trim(explode(',', $raw)[0]);
-    if (filter_var($candidate, FILTER_VALIDATE_IP)) {
-      return $candidate;
+  $remote = trim((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+  $remoteValid = filter_var($remote, FILTER_VALIDATE_IP) !== false;
+
+  if (eta_is_trusted_proxy($remote)) {
+    $trustedIps = eta_trusted_proxy_ips();
+    $raw = (string) ($_SERVER[eta_trusted_proxy_header()] ?? '');
+    foreach (array_reverse(array_map('trim', explode(',', $raw))) as $candidate) {
+      if (filter_var($candidate, FILTER_VALIDATE_IP) === false) break;
+      if (!in_array($candidate, $trustedIps, true)) {
+        return $candidate;
+      }
     }
   }
-  return '0.0.0.0';
+
+  return $remoteValid ? $remote : '0.0.0.0';
 }
 
 function security_rate_limit_file(string $action, string $ip, string $subjectHash): string {
@@ -157,14 +180,14 @@ function security_rate_limit_cleanup(string $root, int $window, int $now): void 
   }
 }
 
-function file_rate_limit_check(string $action, int $maxPerHour = 5): ?bool {
+function file_rate_limit_check(string $action, int $maxPerHour = 5, bool $perSubject = true): ?bool {
   $root = security_rate_limit_root();
   if (!is_dir($root) && !@mkdir($root, 0775, true) && !is_dir($root)) {
     return null;
   }
 
   $ip = security_request_ip();
-  $subject = security_rate_limit_subject();
+  $subject = $perSubject ? security_rate_limit_subject() : '';
   $subjectHash = $subject === '' ? 'anonymous' : hash('sha256', $subject);
   $file = security_rate_limit_file($action, $ip, $subjectHash);
   $window = 3600;

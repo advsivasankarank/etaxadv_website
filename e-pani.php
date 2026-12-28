@@ -254,6 +254,7 @@ require_once __DIR__ . '/includes/header.php';
 
         <form method="post" action="<?= htmlspecialchars(site_href('/e-pani.php')) ?>#consult">
           <?= csrf_field() ?>
+          <?= contact_render_form_guards() ?>
           <input type="hidden" name="action" value="product_consult">
           <input type="hidden" name="service" value="e-Pani - Office Management & Workflow Suite">
           <input type="hidden" name="source_page" value="/e-pani.php">

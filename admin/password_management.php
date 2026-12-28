@@ -3,18 +3,11 @@ require_once __DIR__ . '/_auth.php';
 
 $currentUser = enq_auth_require_admin();
 
-if (empty($_SESSION['csrf_token'])) {
-  $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
-
-$csrf_token = $_SESSION['csrf_token'];
 $message = '';
 $message_type = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $submitted_token = $_POST['csrf_token'] ?? '';
-
-  if (!hash_equals($csrf_token, $submitted_token)) {
+  if (!verify_csrf($_POST['_csrf'] ?? null)) {
     $message = 'Unauthorised access.';
     $message_type = 'err';
   } else {
@@ -31,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       } else {
         $err = enq_auth_change_password((string) $currentUser['id'], (string) $current_pwd, (string) $new_pwd);
         if ($err === null) {
-          $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+          $_SESSION['_csrf'] = bin2hex(random_bytes(32));
           $message = 'Admin password updated successfully.';
           $message_type = 'ok';
         } else {
@@ -45,9 +38,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $message = 'Select a user email.';
         $message_type = 'err';
       } else {
-        enq_auth_send_reset_link($target_email);
-        $message = 'If the user exists and is active, a password setup/reset email has been sent.';
-        $message_type = 'ok';
+        $sent = enq_auth_send_reset_link($target_email);
+        $message = $sent ? 'Password setup/reset email accepted by the mail transport.'
+          : 'No setup email could be sent. Check the account status and mail configuration.';
+        $message_type = $sent ? 'ok' : 'err';
       }
     } elseif ($action === 'create_user') {
       $new_name = trim((string) ($_POST['new_user_name'] ?? ''));
@@ -70,6 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $page_title = 'Password Management';
+$page_robots = 'noindex,nofollow';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
@@ -85,7 +80,10 @@ require_once __DIR__ . '/../includes/header.php';
       </div>
       <div style="display:flex;gap:8px;">
         <a class="btn btn-outline" href="enquiries.php">Back to Workflow</a>
-        <a class="btn btn-outline" href="enquiries.php?logout=1">Logout</a>
+        <form method="post" action="enquiries.php" style="display:inline;">
+          <?= csrf_field() ?>
+          <button class="btn btn-outline" type="submit" name="logout" value="1">Logout</button>
+        </form>
       </div>
     </div>
 
@@ -99,7 +97,7 @@ require_once __DIR__ . '/../includes/header.php';
         <h3 style="margin:0 0 6px;font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--navy);">Change Admin Password</h3>
         <p style="margin:0 0 20px;color:var(--gray-600);font-size:13px;">Update your own admin login password for <?= htmlspecialchars((string) ($currentUser['email'] ?? '')) ?>.</p>
         <form method="post">
-          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
+          <?= csrf_field() ?>
           <input type="hidden" name="action" value="change_admin">
           <div class="field" style="margin-bottom:14px;">
             <label for="cp1">Current Admin Password</label>
@@ -122,7 +120,7 @@ require_once __DIR__ . '/../includes/header.php';
         <h3 style="margin:0 0 6px;font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--navy);">Send Password Reset Link</h3>
         <p style="margin:0 0 20px;color:var(--gray-600);font-size:13px;">Send a secure password setup/reset email to an active enquiries user. Only Admin can perform this action.</p>
         <form method="post">
-          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
+          <?= csrf_field() ?>
           <input type="hidden" name="action" value="reset_bo">
           <div class="field" style="margin-bottom:14px;">
             <label for="reset_email">User Email</label>
@@ -146,7 +144,7 @@ require_once __DIR__ . '/../includes/header.php';
       <h3 style="margin:0 0 6px;font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--navy);">Create User</h3>
       <p style="margin:0 0 20px;color:var(--gray-600);font-size:13px;">Create a new enquiries follow-up user and send a first-time set-password link from support@etaxadv.com.</p>
       <form method="post">
-        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
+        <?= csrf_field() ?>
         <input type="hidden" name="action" value="create_user">
         <div style="display:grid;grid-template-columns:1fr 1fr 180px auto;gap:14px;align-items:end;">
           <div class="field">

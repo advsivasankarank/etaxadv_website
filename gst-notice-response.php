@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/includes/consultation-form.php';
+
+$consult_result = consultation_handle_action('gst_notice_consult');
+contact_register_form();
 $page_title = "GST Notice Response & Representation | Expert Handling | E Tax Advisors";
 $page_description = "Immediate professional response for GST show cause notices, demand notices, assessment orders, refund rejections and department audits. Led by K. Sivasankaran, Advocate. 500+ notices handled. Call +91 98946 26300.";
 $page_path = '/gst-notice-response.php';
@@ -19,7 +23,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;">
           <span style="font-size:12px;color:var(--gray-400);">&#9989; Same-day response for urgent notices</span>
-          <span style="font-size:12px;color:var(--gray-400);">&#9989; Confidential handling guaranteed</span>
+          <span style="font-size:12px;color:var(--gray-400);">&#9989; Confidential handling of client documents</span>
           <span style="font-size:12px;color:var(--gray-400);">&#9989; Led by Advocate — not a filing clerk</span>
         </div>
       </div>
@@ -120,8 +124,8 @@ require_once __DIR__ . '/includes/header.php';
           <p style="color:var(--gray-600);font-size:14px;line-height:1.6;margin:0;">Our practice has handled over 500 GST notices across SCN, scrutiny, assessment, audit, refund and mismatch categories.</p>
         </div>
         <div class="card" style="padding:28px;">
-          <h3 style="font-family:var(--font-display);font-size:18px;font-weight:700;margin:0 0 8px;color:var(--navy);">48-Hour Initial Response</h3>
-          <p style="color:var(--gray-600);font-size:14px;line-height:1.6;margin:0;">We provide an initial assessment and response strategy within 48 hours of receiving your notice.</p>
+          <h3 style="font-family:var(--font-display);font-size:18px;font-weight:700;margin:0 0 8px;color:var(--navy);">Initial Notice Review</h3>
+          <p style="color:var(--gray-600);font-size:14px;line-height:1.6;margin:0;">We provide an initial assessment and response strategy.</p>
         </div>
       </div>
     </div>
@@ -131,7 +135,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container consult-shell">
       <div class="consult-info">
         <h3>Submit your GST notice for free review.</h3>
-        <p>Share your notice details. Our team will review the notice, assess the timeline and provide a response plan within 48 hours. No commitment required.</p>
+        <p>Share your notice details. Our team will review the notice, assess the timeline and provide a response plan after review. No commitment required.</p>
         <ul>
           <li>Show cause notice under Section 73 or 74</li>
           <li>Scrutiny assessment notice (ASMT-10)</li>
@@ -145,8 +149,10 @@ require_once __DIR__ . '/includes/header.php';
         </p>
       </div>
       <div>
+        <?= consultation_render_result($consult_result) ?>
         <form method="post" action="<?= htmlspecialchars(site_href('/gst-notice-response.php')) ?>#consult">
           <?= csrf_field() ?>
+          <?= contact_render_form_guards() ?>
           <input type="hidden" name="action" value="gst_notice_consult">
           <input type="hidden" name="source_page" value="/gst-notice-response.php">
           <div class="form-grid">

@@ -76,11 +76,14 @@ require __DIR__ . '/../../support/_layout_header.php';
 
 <div class="card">
   <h3>Testimonial Management</h3>
-  <p class="note">
+  <div class="note">
     Logged in as <b><?= h($_SESSION['admin_username'] ?? 'admin') ?></b> |
     <a href="<?= h(app_href('/testimonial/')) ?>" target="_blank"><b>View Public Testimonials</b></a> |
-    <a href="<?= h(app_href('/testimonial/admin/logout.php')) ?>"><b>Logout</b></a>
-  </p>
+    <form method="post" action="<?= h(app_href('/testimonial/admin/logout.php')) ?>" style="display:inline;">
+      <input type="hidden" name="_csrf" value="<?= h(testimonial_csrf_token()) ?>">
+      <button type="submit" class="btn btn-outline btn-sm"><b>Logout</b></button>
+    </form>
+  </div>
 
   <?php if ($ok): ?><div class="alert ok"><?= h($ok) ?></div><?php endif; ?>
   <?php if ($err): ?><div class="alert err"><?= h($err) ?></div><?php endif; ?>

@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/includes/consultation-form.php';
+
+$consult_result = consultation_handle_action('litigation_consult');
+contact_register_form();
 $page_title = "Litigation & Representation Services | Tax, GST, Civil & Commercial | E Tax Advisors";
 $page_description = "Professional litigation and representation support for GST notices, income tax assessments, civil suits, commercial disputes, department audits and appellate proceedings. Led by K. Sivasankaran, Advocate.";
 $page_path = '/litigation-representation.php';
@@ -130,8 +134,10 @@ require_once __DIR__ . '/includes/header.php';
         </p>
       </div>
       <div>
+        <?= consultation_render_result($consult_result) ?>
         <form method="post" action="<?= htmlspecialchars(site_href('/litigation-representation.php')) ?>#consult">
           <?= csrf_field() ?>
+          <?= contact_render_form_guards() ?>
           <input type="hidden" name="action" value="litigation_consult">
           <input type="hidden" name="source_page" value="/litigation-representation.php">
           <div class="form-grid">
